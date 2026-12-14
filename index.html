@@ -100,7 +100,9 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 <ul id="addrr" style="list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px"></ul>
 <div class="small" style="margin-top:4px">ou <button class="btn" id="pick" style="min-height:30px;padding:2px 8px">📍 toque no mapa</button> · O endereço é enviado ao serviço de busca do OpenStreetMap só para achar o local, e fica salvo apenas neste navegador.</div>
 <div class="small" id="mel"></div>
-<div id="distrow" hidden><div class="lbl">Até <b id="fdv"></b> em linha reta · <button class="btn" id="unpick" style="min-height:28px;padding:2px 8px">remover ponto</button></div><input type="range" id="fd" min="1" max="25" step="0.5" value="25" style="width:100%"></div>
+<div id="distrow" hidden><div class="lbl">Mostrar escolas até <b id="fdv"></b> do meu ponto (em linha reta) · <button class="btn" id="unpick" style="min-height:28px;padding:2px 8px">remover ponto</button></div>
+<div class="chips" id="rq"></div>
+<input type="range" id="fd" min="1" max="30" step="0.5" value="5" style="width:100%;accent-color:#ff2e7e" aria-label="Raio em km"></div>
 <div class="lbl">Buscar escola ou bairro</div><input type="search" id="q" placeholder="ex.: Baeta Neves, Tiradentes…">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="small" id="rcount"></span><button class="btn" id="clr">Limpar</button></div>
 </div>
@@ -129,7 +131,7 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 <div id="alerts"></div></div>
 <div class="wkl"><span><i style="background:#1e88e5"></i>turno da vaga</span><span><i style="background:#8e24aa"></i>HTPC</span><span><i style="background:repeating-linear-gradient(45deg,#3d5e6b,#3d5e6b 3px,#7d97a2 3px,#7d97a2 6px)"></i>meu horário ocupado</span><span><i style="background:var(--bad)"></i>conflito</span></div>
 <div id="items"></div><div id="combo"></div>
-<div id="ltools"><button class="btn hot" id="cp">Copiar lista</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Enviar pelo WhatsApp</a><button class="btn" id="pr">Imprimir / salvar PDF</button><button class="btn" id="empty">Esvaziar</button><span class="small" id="cmsg"></span></div>
+<div id="ltools"><button class="btn hot" id="cp">Copiar lista</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Enviar pelo WhatsApp</a><button class="btn hot" id="pdf">Baixar PDF</button><button class="btn" id="empty">Esvaziar</button><span class="small" id="cmsg"></span></div>
 </div>
 </section>
 
@@ -296,9 +298,15 @@ $('fh').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
 $('ft').innerHTML=TUR.map(([k,n])=>`<button class="chip lv${k==='M'?' dk':''}" style="--c:${TC[k]}" data-t="${k}" aria-pressed="false">${n}</button>`).join('');
 [...new Set(E.map(e=>e.reg))].sort((a,b)=>a-b).forEach(r=>$('fr').insertAdjacentHTML('beforeend',`<option value="${r}">Região ${r} – ${esc(RN[r])}</option>`));
 ['fn','ft'].forEach(i=>$(i).addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',!on(b));render(true)}));
-$('fr').addEventListener('change',()=>render(true));$('q').addEventListener('input',()=>render());$('fd').addEventListener('input',()=>render());
-$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fh').querySelectorAll('[data-w]').forEach(c=>wset(c,false));$('fr').value='';$('q').value='';$('fd').value=$('fd').max;render(true)});
-const fst=()=>({h:[...document.querySelectorAll('#fh [data-w][aria-pressed=true]')].map(x=>x.dataset.w),n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:$('fr').value,q:norm($('q').value.trim()),md:me?+$('fd').value:null});
+$('fr').addEventListener('change',()=>render(true));$('q').addEventListener('input',()=>render());
+let rAll=false;
+$('rq').innerHTML=[2,5,10,15].map(k=>`<button class="chip" data-r="${k}">${k} km</button>`).join('')+'<button class="chip" data-r="0">sem limite</button>';
+const rSync=()=>{document.querySelectorAll('#rq .chip').forEach(c=>c.setAttribute('aria-pressed',rAll?c.dataset.r==='0':+c.dataset.r===+$('fd').value));store.set('a27b-r',rAll?0:+$('fd').value)};
+const fitR=()=>{if(me&&circ&&!rAll)map.fitBounds(circ.getBounds(),{padding:[20,20]})};
+$('rq').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const r=+b.dataset.r;rAll=!r;if(r){if(r>+$('fd').max)$('fd').max=r;$('fd').value=r}render();fitR()});
+$('fd').addEventListener('input',()=>{rAll=false;render()});$('fd').addEventListener('change',fitR);
+$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fh').querySelectorAll('[data-w]').forEach(c=>wset(c,false));$('fr').value='';$('q').value='';rAll=false;render(true)});
+const fst=()=>({h:[...document.querySelectorAll('#fh [data-w][aria-pressed=true]')].map(x=>x.dataset.w),n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:$('fr').value,q:norm($('q').value.trim()),md:me&&!rAll?+$('fd').value:null});
 const catOk=(code,s,e)=>(!s.n.length||s.n.includes(C[code][0]))&&(!s.t.length||C[code][1].some(p=>s.t.includes(p)))&&(!e||!s.h||!s.h.length||opts(e,code).some(o=>wantOk(o,s.h)));
 const wantOk=(o,H)=>H.some(k=>+k[0]===o.d&&ov(o.a,o.b,...PR[k[1]]));
 
@@ -322,13 +330,15 @@ const mg=L.layerGroup().addTo(map);
 const marks=E.map(e=>{const m=L.circleMarker([e.lat,e.lon],{radius:6,weight:1.5,color:'#fff',fillOpacity:1});m.bindTooltip('');m.on('click',()=>{if(!picking)focus(e.id,false)});return m});
 const pinIcon=L.divIcon({className:'pin',iconSize:[30,42],iconAnchor:[15,41],popupAnchor:[0,-36],html:'<svg width="30" height="42" viewBox="0 0 30 42"><path d="M15 1C7.3 1 1 7.2 1 14.9 1 25 15 41 15 41s14-16 14-26.1C29 7.2 22.7 1 15 1z" fill="#ff2e7e" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5.5" fill="#fff"/></svg>'});
 const meIcon=L.divIcon({className:'pin',iconSize:[26,26],iconAnchor:[13,13],html:'<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#06222e" stroke="#fff" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#ff2e7e"/></svg>'});
-let pin=null,selId=null,meM=null,picking=false;
+let pin=null,selId=null,meM=null,picking=false,circ=null;
 const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 function setMe(ll,lab){me=ll;if(lab!==undefined)store.set('a27b-mel',lab);save();$('mel').textContent=me?'📍 Ponto marcado: '+(store.get('a27b-mel','')||'local tocado no mapa'):'';if(meM)map.removeLayer(meM);meM=me?L.marker(me,{icon:meIcon,zIndexOffset:900}).addTo(map).bindTooltip('Meu ponto'):null;E.forEach(e=>e.dist=me?Math.round(hav(me[0],me[1],e.lat,e.lon)*10)/10:null);$('distrow').hidden=!me;
- if(me){const lo=Math.floor(Math.min(...E.map(e=>e.dist))),hi=Math.ceil(Math.max(...E.map(e=>e.dist))),f=$('fd');f.min=Math.max(1,lo+1);f.max=hi;f.value=hi}}
+ if(me){const lo=Math.min(...E.map(e=>e.dist)),hi=Math.ceil(Math.max(...E.map(e=>e.dist))),f=$('fd');f.max=Math.max(30,hi);const sv=store.get('a27b-r',null);
+  if(sv===0)rAll=true;else{rAll=false;f.value=sv&&sv>=lo?sv:(lo<=5?5:Math.ceil(lo)+3)}}
+ if(circ&&!me){map.removeLayer(circ);circ=null}}
 $('pick').addEventListener('click',()=>{picking=true;$('pickmsg').style.display='block';map.getContainer().style.cursor='crosshair';$('mapwrap').scrollIntoView({block:'nearest'})});
 $('unpick').addEventListener('click',()=>{setMe(null,'');render()});
-map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render()});
+map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render();fitR()});
 let geoBusy=false;
 const sleep=ms=>new Promise(x=>setTimeout(x,ms));
 async function geo1(q,reg){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=br'+(reg?'&viewbox=-47.25,-23.15,-45.85,-24.25&bounded=1':'')+'&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
@@ -345,7 +355,7 @@ async function geo(q){
 $('addrf').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('addr').value.trim();if(!q||geoBusy)return;geoBusy=true;$('addrb').disabled=true;$('addrr').innerHTML='<li class="small">Buscando…</li>';
  try{const j=await geo(q);
   $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região [^,]+|Brasil)(?=,|$)/g,''))} <span class="small">· ${dSBC(x)} km de SBC</span></button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente rua e cidade (ex.: Rua Oratório, Santo André), o CEP, ou toque no mapa.</li>';
-  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());const ri=p.findIndex(s=>/^Região /.test(s));const c=ri>1?p[ri-2]:'';return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';map.setView(me,14);render()};
+  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());const ri=p.findIndex(s=>/^Região /.test(s));const c=ri>1?p[ri-2]:'';return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';render();fitR()};
  }catch(_){$('addrr').innerHTML='<li class="small">A busca de endereço não funciona aqui dentro do Claude. Use o site (link do GitHub) ou toque no mapa.</li>'}
  finally{geoBusy=false;$('addrb').disabled=false}});
 
@@ -388,7 +398,8 @@ function render(fit){
   m.setStyle({fillColor:conf?'#fff':c,color:inl?'#ff2e7e':conf?c:'#fff',weight:inl?4:conf?3:1.5,dashArray:conf?'3 3':null,radius:r?5+9*Math.sqrt(r.v/vmax):7});m.setTooltipContent(`<b>${esc(e.nome)}</b><br>Região ${e.reg} · ${r?r.v:0} vaga(s) no filtro<br>HTPC: ${esc(e.htpc_txt)||'—'}${e.eja_txt?'<br>HTPC EJA: '+esc(e.eja_txt):''}`);mg.addLayer(m)});
  $('leg').innerHTML=NIV.filter(([k])=>!s.n.length||s.n.includes(k)).map(([k,n])=>`<span><i style="background:${NC[k]}"></i>${n.replace(/ \(.*\)/,'')}</span>`).join('')+'<span><i style="background:#fff;border:2px dashed #555"></i>só vagas com conflito</span><span><i style="background:#fff;border:3px solid #ff2e7e"></i>na minha lista</span>';
  hiReg();if(fit&&res.length)map.fitBounds(L.latLngBounds(res.map(r=>[r.e.lat,r.e.lon])).pad(.15),{maxZoom:15});
- $('fdv').textContent=$('fd').value+' km';
+ $('fdv').textContent=rAll?'qualquer distância':$('fd').value+' km';
+ if(me){rSync();const km=+$('fd').value;if(rAll){if(circ){map.removeLayer(circ);circ=null}}else if(circ){circ.setLatLng(me).setRadius(km*1000)}else circ=L.circle(me,{radius:km*1000,color:'#ff2e7e',weight:2,dashArray:'6 5',fillColor:'#ff2e7e',fillOpacity:.06,interactive:false}).addTo(map)}
  renderList();
 }
 
@@ -398,12 +409,12 @@ function itemHTML(x,i,li){
  const hsel=x.h!=null&&o[x.h]?[o[x.h]]:(okp.length?[okp[0]]:ok.length?[ok[0]]:o.slice(0,1));
  const cells=TUR.map(([p,n])=>`<span>${p}</span>`+[2,3,4,5,6].map(d=>{const t=tu.includes(p),h=hsel.some(z=>z.d===d&&ov(z.a,z.b,...PR[p])),b=busy.has(d+p);const cl=[t&&'tu',h&&'ht',b&&!t&&!h&&'bz',b&&(t||h)&&'x'].filter(Boolean).join(' ');return `<i class="${cl}" title="${DN[d]} ${n}${t?' · turno da vaga':''}${h?' · HTPC':''}${b?' · ocupado':''}">${h?'H':''}</i>`}).join('')).join('');
  const sel=o.length>1?`<select data-hl="${li}" data-i="${i}" aria-label="Escolher HTPC"><option value="">HTPC: escolher depois${ok.length?' (há opção livre)':''}</option>${o.map((h,j)=>`<option value="${j}"${x.h===j?' selected':''}>${esc(fmt1(h))}${hBusy(h)?' ⚠ bate':''}${fst().h.length&&!wantOk(h,fst().h)?' · fora do horário que quero':''}</option>`).join('')}</select>`:`<span class="small">HTPC ${esc(fmtH(o))}</span>`;
- return `<li class="it${bad.length?' bad':''}"><b>${i+1}</b><div><div class="t">${esc(e.nome)}</div><div class="c">${esc(C[x.c][2])} <span class="small">(${x.c}) · ${e.vagas[x.c]} vaga${e.vagas[x.c]==1?'':'s'}</span></div><div class="small">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div>${sel}</div></div>
+ return `<li class="it${bad.length?' bad':''}"><b>${i+1}</b><div><div class="t">${esc(e.nome)}</div><div class="c"><span style="display:inline-block;background:${NC[C[x.c][0]]};color:#fff;border-radius:4px;padding:0 6px;font-size:11.5px;font-weight:600;margin-right:4px">${NIV.find(n=>n[0]===C[x.c][0])[1].replace(/ \(.*\)/,'')}</span>${esc(C[x.c][2])} <span class="small">(${x.c}) · ${e.vagas[x.c]} vaga${e.vagas[x.c]==1?'':'s'}</span></div><div class="small">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div>${sel}</div></div>
  <div class="mv"><button data-m="-1" data-l="${li}" data-i="${i}" aria-label="Subir">↑</button><button data-m="1" data-l="${li}" data-i="${i}" aria-label="Descer">↓</button><button data-m="x" data-l="${li}" data-i="${i}" aria-label="Remover">✕</button></div>
  <div class="wk"><span></span>${Object.values(DN).map(d=>`<span>${d}</span>`).join('')}${cells}</div>${bad.length?`<div class="msg">Bate com seus horários: ${esc(bad.join(', '))}</div>`:''}</li>`;
 }
 function renderList(){
- $('ldesc').textContent=mat===1?'Alternativas em ordem de preferência: você fica com uma delas. Cada item é escola + categoria de vaga.':'Duas listas de alternativas. Abaixo, o quadro mostra quais pares (Matrícula 1 × Matrícula 2) cabem juntos.';
+ $('ldesc').innerHTML='<b style="color:var(--ok)">✓ Salva automaticamente neste navegador.</b> Pode misturar níveis (Fundamental, Infantil…). Ao voltar ao site, a lista estará aqui.<br>'+(mat===1?'Alternativas em ordem de preferência: você fica com uma delas. Cada item é escola + categoria de vaga.':'Duas listas de alternativas. Abaixo, o quadro mostra quais pares (Matrícula 1 × Matrícula 2) cabem juntos.');
  const ls=lists();let html='';
  ls.forEach((Lx,li)=>{html+=(mat===2?`<h3 class="mh${tgt===li+1?' on':''}">Matrícula ${li+1} <span class="small">${Lx.length} opç${Lx.length==1?'ão':'ões'}${tgt===li+1?' · recebendo os “+”':''}</span></h3>`:'')+`<ol class="its">${Lx.length?Lx.map((x,i)=>itemHTML(x,i,li+1)).join(''):`<li class="small" style="padding:6px">Lista vazia. Use os botões “+” das escolas${mat===2?` com “Matrícula ${li+1}” selecionada no passo 2`:''}.</li>`}</ol>`});
  $('items').innerHTML=html;
@@ -431,7 +442,34 @@ $('navl').addEventListener('click',ev=>{ev.preventDefault();tab('L');$('left').s
 $('gotol').addEventListener('click',()=>tab('L'));
 let tt=null;function toast(msg){const el=$('toast');el.innerHTML=esc(msg)+' <button id="tgo">Ver lista</button>';el.style.display='block';$('tgo').onclick=()=>{tab('L');el.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3500)}
 const listText=()=>'Minha lista – Atribuição 2027 (SBC)\n\n'+lists().map((Lx,li)=>(mat===2?`Matrícula ${li+1}\n`:'')+Lx.map(line).join('\n')).join('\n\n');
-$('pr').addEventListener('click',()=>{try{window.print()}catch(_){$('cmsg').textContent='Imprimir não funciona aqui dentro do Claude; use o site.'}});
+
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function pdfLibs(){if(window.jspdf&&window.jspdf.jsPDF.API.autoTable)return;await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}
+const pdfSafe=s=>String(s??'').replace(/[–—]/g,'-').replace(/[⚠✓★⭐📍]/g,'').replace(/[^\x00-\xFF]/g,'');
+$('pdf').addEventListener('click',async()=>{
+ const n=lists().flat().length;if(!n){$('cmsg').textContent='Sua lista está vazia.';return}
+ $('cmsg').textContent='Gerando PDF…';
+ try{await pdfLibs()}catch(_){$('cmsg').textContent='Não consegui carregar o gerador de PDF (sem internet?).';return}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth();
+ const now=new Date(),dt=now.toLocaleDateString('pt-BR')+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(pdfSafe('Atribuição 2027 - Minha lista de opções'),14,16);
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+ const busyTxt=[...busy].sort().map(k=>DN[k[0]]+' '+({M:'manhã',T:'tarde',N:'noite'})[k[1]]).join(', ')||'nenhum';
+ const head=[`Rede municipal de São Bernardo do Campo - Professor I e II de Ed. Básica/Substituto, fase única`,`Gerado em ${dt}. Vagas conforme a grade de 14/12/2026, 08:49 (sujeitas a alteração).`,`Matrículas: ${mat}.  Horários ocupados: ${busyTxt}.`];
+ if(me)head.push(`Ponto de referência: ${store.get('a27b-mel','')||'local marcado no mapa'}${rAll?'':` (raio de ${$('fd').value} km)`}.`);
+ let y=22;head.forEach(h=>{doc.text(doc.splitTextToSize(pdfSafe(h),W-28),14,y);y+=5});
+ const rowsOf=Lx=>Lx.map((x,i)=>{const e=byName[x.s],{bad,o}=check(x);const ht=x.h!=null&&o[x.h]?fmt1(o[x.h]):fmtH(o);
+  return [i+1,e.nome,`${e.reg} - ${RN[e.reg]}\n${e.bairro}`,`${NIV.find(n=>n[0]===C[x.c][0])[1].replace(/ \(.*\)/,'')}\n${C[x.c][2]} (${x.c})`,e.vagas[x.c],ht,e.dist!=null?e.dist+' km':'',bad.length?'Bate com meus horários: '+bad.join(', '):''].map(pdfSafe)});
+ lists().forEach((Lx,li)=>{
+  if(mat===2){y+=3;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(`Matrícula ${li+1}`,14,y+2);y+=4;doc.setFont('helvetica','normal')}
+  doc.autoTable({startY:y+2,head:[['#','Escola','Região / bairro','Vaga','Vagas','HTPC','Dist.','Observação']],body:Lx.length?rowsOf(Lx):[['','(vazia)','','','','','','']],
+   styles:{fontSize:8,cellPadding:1.6,valign:'top'},headStyles:{fillColor:[6,34,46]},columnStyles:{0:{cellWidth:7},1:{cellWidth:38},2:{cellWidth:32},3:{cellWidth:34},4:{cellWidth:13,halign:'right'},5:{cellWidth:24},6:{cellWidth:14},7:{textColor:[200,40,40]}},margin:{left:14,right:14}});
+  y=doc.lastAutoTable.finalY+4});
+ if(mat===2&&L1.length&&L2.length){const pr=[];L1.forEach((x,i)=>L2.forEach((z,j)=>{const r=pair(x,z);if(r.ok)pr.push(`M1 nº ${i+1} + M2 nº ${j+1}${r.a||r.b?' (HTPC '+[r.a&&'M1 '+fmt1(r.a),r.b&&'M2 '+fmt1(r.b)].filter(Boolean).join(', ')+')':''}`)}));
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(pdfSafe('Pares que cabem juntos (Matrícula 1 + Matrícula 2)'),14,y+4);doc.setFont('helvetica','normal');doc.setFontSize(9);y+=9;
+  (pr.length?pr.slice(0,20):['Nenhum par compatível.']).forEach(p=>{if(y>285){doc.addPage();y=16}doc.text(pdfSafe(p),16,y);y+=4.6})}
+ const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7.5);doc.setTextColor(110);doc.text(doc.splitTextToSize(pdfSafe('Ferramenta não oficial, feita a partir de documentos públicos da Secretaria de Educação. Confira a grade oficial mais recente. ricardorca.github.io/atribuicao-2027-sbc'),W-40),14,289);doc.text(`${p}/${pages}`,W-14,292,{align:'right'});doc.setTextColor(0)}
+ doc.save('atribuicao-2027-minha-lista.pdf');$('cmsg').textContent='PDF gerado. Se o download não começar (dentro do Claude ele é bloqueado), use o site.'});
 $('items').addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;const A=LL(b.dataset.l),i=+b.dataset.i,m=b.dataset.m;
  if(m==='x')A.splice(i,1);else{const j=i+ +m;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]]}save();render()});
 $('items').addEventListener('change',ev=>{const s=ev.target.closest('select[data-hl]');if(!s)return;LL(s.dataset.hl)[+s.dataset.i].h=s.value===''?null:+s.value;save();render()});
