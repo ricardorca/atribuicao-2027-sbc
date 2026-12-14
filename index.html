@@ -36,16 +36,23 @@ header p{margin:4px 0 0;color:var(--mute);font-size:14px;max-width:80ch}
 <div><div class="small" style="font-size:14px;margin-bottom:2px">Rede municipal de São Bernardo do Campo</div><h1>Atribuição 2027: escolha a melhor opção para você</h1>
 <p>Professor I e II de Ed. Básica/Substituto, fase única. Marque seus horários, escolha o que procura e vá adicionando escola + vaga à sua lista. O quadro mostra a semana de cada opção e avisa quando algo bate.</p></div>
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a class="star" id="ghstar" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener" title="Abre o repositório; lá, clique em Star (precisa de conta no GitHub)">⭐ Gostou? Dê uma estrela no GitHub <span id="ghn"></span></a>
-<nav class="steps"><a href="#p1"><b>1</b>Minha situação</a><a href="#p2"><b>2</b>O que procuro</a><a href="#lista"><b>3</b>Minha lista <span id="navn"></span></a></nav></div>
+<nav class="steps"><a href="#p1"><b>1</b>Minha situação</a><a href="#p2"><b>2</b>O que procuro</a><a href="#lista" id="navl"><b>3</b>Minha lista <span id="navn"></span></a></nav></div>
 </header>
 
 <style>
-main{display:grid;grid-template-columns:360px minmax(0,1fr) 400px;max-width:1700px;margin:auto;border-top:1px solid var(--line);height:calc(100vh - 110px);min-height:620px}
-@media(max-width:1250px){main{grid-template-columns:360px minmax(0,1fr);height:auto}#lista{grid-column:1/-1;max-height:none!important}}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}#mapwrap{height:60vh!important}}
+main{display:grid;grid-template-columns:420px minmax(0,1fr);max-width:1700px;margin:auto;border-top:1px solid var(--line);height:calc(100vh - var(--hh,110px));min-height:560px}
+@media(max-width:1000px){main{grid-template-columns:360px minmax(0,1fr)}}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);height:auto}#left{max-height:75vh}#mapwrap{height:60vh!important}}
 .col{overflow-y:auto;min-height:0}
 #left{border-right:1px solid var(--line);display:flex;flex-direction:column}
-@media(max-width:1250px){#left{max-height:none}}
+#tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-bottom:2px solid var(--line)}
+#tabs button{border:0;background:none;padding:12px 8px;font:600 15px 'Space Grotesk',Inter,sans-serif;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:48px}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--hot)}
+#tabs .cnt{display:inline-block;min-width:22px;background:var(--hot);color:#fff;border-radius:999px;padding:0 7px;font-size:13px;margin-left:4px}
+#gotol{position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:10px 16px;border:0;width:100%;cursor:pointer;font-size:14px;text-align:left}
+#gotol[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2000;background:#06222e;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px #0004;display:none}
+#toast button{background:none;border:0;color:#ffd54f;font-weight:600;cursor:pointer;margin-left:8px}
 .panel{padding:12px 16px;border-bottom:1px solid var(--line)}
 .panel h2{font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .panel h2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff;font-size:13px}
@@ -55,6 +62,8 @@ main{display:grid;grid-template-columns:360px minmax(0,1fr) 400px;max-width:1700
 .btn{border:1px solid var(--ink);background:none;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:38px;font-size:14px}
 .btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
 .lbl{font-size:12.5px;color:var(--mute);margin:8px 0 3px}
+#addrr button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:36px}
+#addrr button:hover{border-color:var(--hot)}
 select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
 .busy{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:4px;font-size:13px;align-items:center}
 .busy span{text-align:center;color:var(--mute)}
@@ -67,6 +76,8 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 </style>
 <main>
 <section id="left" class="col">
+<div id="tabs" role="tablist"><button role="tab" id="tS" aria-selected="true">Buscar escolas</button><button role="tab" id="tL" aria-selected="false">Minha lista <span class="cnt" id="tcnt">0</span></button></div>
+<div id="paneS" role="tabpanel">
 <div class="panel" id="p1">
 <h2><b>1</b>Minha situação</h2>
 <div class="lbl" style="margin-top:4px">Quantas matrículas você vai usar nesta atribuição?</div>
@@ -83,7 +94,12 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 <div class="lbl">Turno</div><div class="chips" id="ft"></div>
 <div class="lbl">Quando quero fazer HTPC <span class="small">(marque um ou mais; toque no dia para marcar o dia todo)</span></div><div class="busy want" id="fh"></div>
 <div class="lbl">Onde</div>
-<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><select id="fr"><option value="">Todas as regiões</option></select><button class="btn" id="pick" title="Clique e depois toque no mapa">📍 Meu ponto</button></div>
+<select id="fr"><option value="">Todas as regiões</option></select>
+<div class="lbl">Meu endereço (para ver a distância até as escolas)</div>
+<form id="addrf" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input type="search" id="addr" placeholder="Rua e número, ou CEP" autocomplete="street-address"><button class="btn hot" id="addrb">Buscar</button></form>
+<ul id="addrr" style="list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px"></ul>
+<div class="small" style="margin-top:4px">ou <button class="btn" id="pick" style="min-height:30px;padding:2px 8px">📍 toque no mapa</button> · O endereço é enviado ao serviço de busca do OpenStreetMap só para achar o local, e fica salvo apenas neste navegador.</div>
+<div class="small" id="mel"></div>
 <div id="distrow" hidden><div class="lbl">Até <b id="fdv"></b> em linha reta · <button class="btn" id="unpick" style="min-height:28px;padding:2px 8px">remover ponto</button></div><input type="range" id="fd" min="1" max="25" step="0.5" value="25" style="width:100%"></div>
 <div class="lbl">Buscar escola ou bairro</div><input type="search" id="q" placeholder="ex.: Baeta Neves, Tiradentes…">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="small" id="rcount"></span><button class="btn" id="clr">Limpar</button></div>
@@ -105,6 +121,16 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 .add b{font-family:'Space Grotesk'}
 </style>
 <ul id="res"></ul>
+<button id="gotol" hidden></button>
+</div>
+<div id="lista" role="tabpanel" hidden>
+<div id="lhd"><h2><b>3</b>Minha lista <span class="small" id="lcount"></span></h2>
+<div class="small" id="ldesc"></div>
+<div id="alerts"></div></div>
+<div class="wkl"><span><i style="background:#1e88e5"></i>turno da vaga</span><span><i style="background:#8e24aa"></i>HTPC</span><span><i style="background:repeating-linear-gradient(45deg,#3d5e6b,#3d5e6b 3px,#7d97a2 3px,#7d97a2 6px)"></i>meu horário ocupado</span><span><i style="background:var(--bad)"></i>conflito</span></div>
+<div id="items"></div><div id="combo"></div>
+<div id="ltools"><button class="btn hot" id="cp">Copiar lista</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Enviar pelo WhatsApp</a><button class="btn" id="pr">Imprimir / salvar PDF</button><button class="btn" id="empty">Esvaziar</button><span class="small" id="cmsg"></span></div>
+</div>
 </section>
 
 <style>
@@ -128,7 +154,8 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 <section id="mapwrap"><div id="map"></div><div id="hov">Passe o mouse sobre o mapa</div><div id="note"></div><div id="leg"></div><div id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
 
 <style>
-#lista{border-left:1px solid var(--line);display:flex;flex-direction:column}
+#lista{display:flex;flex-direction:column}#lista[hidden]{display:none}
+@media print{header,#tabs,#paneS,#mapwrap,footer,#ltools,.mv,.it select,#toast{display:none!important}main{display:block;height:auto;border:0}#left{overflow:visible}#lista{display:flex!important}.it{break-inside:avoid}}
 #lhd{padding:12px 16px;border-bottom:1px solid var(--line)}
 #lhd h2{font-size:19px;display:flex;align-items:center;gap:8px}
 #lhd h2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff;font-size:13px}
@@ -164,14 +191,7 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 .wkl i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 #ltools{padding:8px 16px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line)}
 </style>
-<section id="lista" class="col">
-<div id="lhd"><h2><b>3</b>Minha lista <span class="small" id="lcount"></span></h2>
-<div class="small" id="ldesc"></div>
-<div id="alerts"></div></div>
-<div class="wkl"><span><i style="background:#1e88e5"></i>turno da vaga</span><span><i style="background:#8e24aa"></i>HTPC</span><span><i style="background:repeating-linear-gradient(45deg,#3d5e6b,#3d5e6b 3px,#7d97a2 3px,#7d97a2 6px)"></i>meu horário ocupado</span><span><i style="background:var(--bad)"></i>conflito</span></div>
-<div id="items"></div><div id="combo"></div>
-<div id="ltools"><button class="btn hot" id="cp">Copiar lista</button><button class="btn" id="empty">Esvaziar</button><span class="small" id="cmsg"></span></div>
-</section>
+
 </main>
 
 <style>
@@ -180,8 +200,9 @@ footer p{margin:5px 0;max-width:120ch}
 </style>
 <footer>
 <p><b>Regras usadas.</b> Períodos: manhã 7h–12h, tarde 12h–18h, noite 18h–23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. O filtro “Quando quero fazer HTPC” mostra a vaga quando pelo menos uma das opções de HTPC válidas para ela cai num dos dias e períodos marcados. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h–18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
-<p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição – Atribuição 2027, Professor I e II de Ed. Básica/Substituto – Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. – HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude).</p>
+<p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição – Atribuição 2027, Professor I e II de Ed. Básica/Substituto – Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. – HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude). Busca de endereços: Nominatim, © colaboradores do OpenStreetMap.</p>
 </footer>
+<div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -303,10 +324,18 @@ const pinIcon=L.divIcon({className:'pin',iconSize:[30,42],iconAnchor:[15,41],pop
 const meIcon=L.divIcon({className:'pin',iconSize:[26,26],iconAnchor:[13,13],html:'<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#06222e" stroke="#fff" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#ff2e7e"/></svg>'});
 let pin=null,selId=null,meM=null,picking=false;
 const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
-function setMe(ll){me=ll;save();if(meM)map.removeLayer(meM);meM=me?L.marker(me,{icon:meIcon,zIndexOffset:900}).addTo(map).bindTooltip('Meu ponto'):null;E.forEach(e=>e.dist=me?Math.round(hav(me[0],me[1],e.lat,e.lon)*10)/10:null);$('distrow').hidden=!me}
+function setMe(ll,lab){me=ll;if(lab!==undefined)store.set('a27b-mel',lab);save();$('mel').textContent=me?'📍 Ponto marcado: '+(store.get('a27b-mel','')||'local tocado no mapa'):'';if(meM)map.removeLayer(meM);meM=me?L.marker(me,{icon:meIcon,zIndexOffset:900}).addTo(map).bindTooltip('Meu ponto'):null;E.forEach(e=>e.dist=me?Math.round(hav(me[0],me[1],e.lat,e.lon)*10)/10:null);$('distrow').hidden=!me}
 $('pick').addEventListener('click',()=>{picking=true;$('pickmsg').style.display='block';map.getContainer().style.cursor='crosshair';$('mapwrap').scrollIntoView({block:'nearest'})});
-$('unpick').addEventListener('click',()=>{setMe(null);render()});
-map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)]);render()});
+$('unpick').addEventListener('click',()=>{setMe(null,'');render()});
+map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render()});
+let geoBusy=false;
+async function geo(q){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=br&viewbox=-46.66,-23.63,-46.40,-23.98&bounded=1&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+$('addrf').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('addr').value.trim();if(!q||geoBusy)return;geoBusy=true;$('addrb').disabled=true;$('addrr').innerHTML='<li class="small">Buscando…</li>';
+ try{let j=await geo(q);if(!j.length&&!/bernardo/i.test(q)&&!/^\d{5}-?\d{3}$/.test(q)){await new Promise(x=>setTimeout(x,1100));j=await geo(q+', São Bernardo do Campo')}
+  $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região Sudeste|Brasil|São Paulo)(?=,|$)/g,''))}</button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente só rua e bairro, ou o CEP, ou toque no mapa.</li>';
+  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],x.display_name.split(',').slice(0,3).join(','));$('addrr').innerHTML='';map.setView(me,14);render()};
+ }catch(_){$('addrr').innerHTML='<li class="small">A busca de endereço não funciona aqui dentro do Claude. Use o site (link do GitHub) ou toque no mapa.</li>'}
+ finally{setTimeout(()=>{geoBusy=false;$('addrb').disabled=false},1100)}});
 
 /* botões de adicionar */
 const where=(s,c)=>L1.some(x=>x.s===s&&x.c===c)?1:mat===2&&L2.some(x=>x.s===s&&x.c===c)?2:0;
@@ -317,7 +346,7 @@ function addBtns(e,s){
  return Object.entries(e.vagas).filter(([k])=>catOk(k,s,e)).map(([k,n])=>{const {bc,other}=vstat(e,k);if(bc.length&&$('hide').checked)return '';
   const w=where(e.nome,k),warn=bc.length||other;
   const tip=[bc.length&&'Bate com seus horários: '+bc.join(', '),other,'HTPC: '+fmtH(opts(e,k))].filter(Boolean).join(' · ');
-  return `<button class="add${warn?' w':''}" style="--c:${NC[C[k][0]]}" data-s="${esc(e.nome)}" data-c="${k}" aria-pressed="${!!w}" title="${esc(tip)}">${w?'✓'+(mat===2?' M'+w:''):'+'} ${esc(C[k][2])} · <b>${n}</b>${warn?' ⚠':''}</button>`}).join('');
+  return `<button class="add${warn?' w':''}" style="--c:${NC[C[k][0]]}" data-s="${esc(e.nome)}" data-c="${k}" aria-pressed="${!!w}" title="${esc(tip)}">${w?'✓ salvo'+(mat===2?' M'+w:''):'+ salvar'} ${esc(C[k][2])} · <b>${n}</b>${warn?' ⚠':''}</button>`}).join('');
 }
 function popup(e){
  return `<h3>${esc(e.nome)}</h3><div class="sm">Região ${e.reg} – ${esc(RN[e.reg])} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div class="sm">${esc(e.end)}${e.tel?' · Tel. '+esc(e.tel):''}</div>
@@ -329,7 +358,7 @@ function focus(id,fly=true){const e=E[id];selId=id;if(pin)map.removeLayer(pin);
  if(fly)map.setView([e.lat,e.lon],Math.max(map.getZoom(),14));
  document.querySelectorAll('#res>li').forEach(li=>li.classList.toggle('sel',+li.dataset.id===id))}
 document.addEventListener('click',ev=>{const b=ev.target.closest('.add');if(!b)return;const s=b.dataset.s,c=b.dataset.c,w=where(s,c);
- if(w===1)L1=L1.filter(x=>!(x.s===s&&x.c===c));else if(w===2)L2=L2.filter(x=>!(x.s===s&&x.c===c));else (tgt===2&&mat===2?L2:L1).push({s,c,h:null});
+ if(w===1)L1=L1.filter(x=>!(x.s===s&&x.c===c));else if(w===2)L2=L2.filter(x=>!(x.s===s&&x.c===c));else{(tgt===2&&mat===2?L2:L1).push({s,c,h:null});toast(`Salvo na Minha lista${mat===2?' (Matrícula '+tgt+')':''}: ${s.replace(/ - EMEB.*$/,'')}`)}
  save();render();if(pin&&pin.isPopupOpen()&&selId!=null)pin.setPopupContent(popup(E[selId]))});
 
 function render(fit){
@@ -379,9 +408,18 @@ function renderList(){
  if(nb)al.unshift(`<div class="al bad">${nb} opç${nb>1?'ões batem':'ão bate'} com seus horários ocupados.</div>`);
  else if(ls.flat().length&&mat===1)al.push('<div class="al ok">Nenhuma opção bate com seus horários.</div>');
  $('alerts').innerHTML=al.join('');
- const n=ls.flat().length;$('lcount').textContent=n?`(${n})`:'';$('navn').textContent=n?`(${n})`:'';
+ const n=ls.flat().length;$('lcount').textContent=n?`(${n})`:'';$('navn').textContent=n?`(${n})`:'';$('tcnt').textContent=n;
+ $('gotol').hidden=!n;$('gotol').innerHTML=`<span>⭐ Minha lista: ${n} opç${n==1?'ão salva':'ões salvas'}</span><b>Ver e enviar →</b>`;
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(listText());
 }
 const LL=l=>+l===2?L2:L1;
+function tab(w){const L=w==='L';$('tS').setAttribute('aria-selected',!L);$('tL').setAttribute('aria-selected',L);$('paneS').hidden=L;$('lista').hidden=!L;$('left').scrollTop=0}
+$('tS').addEventListener('click',()=>tab('S'));$('tL').addEventListener('click',()=>tab('L'));
+$('navl').addEventListener('click',ev=>{ev.preventDefault();tab('L');$('left').scrollIntoView({block:'start'})});
+$('gotol').addEventListener('click',()=>tab('L'));
+let tt=null;function toast(msg){const el=$('toast');el.innerHTML=esc(msg)+' <button id="tgo">Ver lista</button>';el.style.display='block';$('tgo').onclick=()=>{tab('L');el.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3500)}
+const listText=()=>'Minha lista – Atribuição 2027 (SBC)\n\n'+lists().map((Lx,li)=>(mat===2?`Matrícula ${li+1}\n`:'')+Lx.map(line).join('\n')).join('\n\n');
+$('pr').addEventListener('click',()=>{try{window.print()}catch(_){$('cmsg').textContent='Imprimir não funciona aqui dentro do Claude; use o site.'}});
 $('items').addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;const A=LL(b.dataset.l),i=+b.dataset.i,m=b.dataset.m;
  if(m==='x')A.splice(i,1);else{const j=i+ +m;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]]}save();render()});
 $('items').addEventListener('change',ev=>{const s=ev.target.closest('select[data-hl]');if(!s)return;LL(s.dataset.hl)[+s.dataset.i].h=s.value===''?null:+s.value;save();render()});
@@ -389,7 +427,8 @@ $('res').addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(
 $('empty').addEventListener('click',ev=>{const bt=ev.currentTarget;if(bt.dataset.c!=='1'){bt.dataset.c='1';bt.textContent='Confirmar: esvaziar';setTimeout(()=>{bt.dataset.c='';bt.textContent='Esvaziar'},3000);return}L1=[];L2=[];save();render();bt.textContent='Esvaziar';bt.dataset.c=''});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('cmsg').textContent=msg}catch(_){$('cmsg').textContent='Não foi possível copiar aqui'}}
 const line=(x,i)=>{const e=byName[x.s],o=opts(e,x.c);return `${i+1}. ${x.s} – ${C[x.c][2]} (${x.c}) – Região ${e.reg} – HTPC: ${x.h!=null&&o[x.h]?fmt1(o[x.h]):fmtH(o)}`};
-$('cp').addEventListener('click',()=>copy(lists().map((Lx,li)=>(mat===2?`Matrícula ${li+1}\n`:'')+Lx.map(line).join('\n')).join('\n\n'),lists().flat().length+' itens copiados'));
+$('cp').addEventListener('click',()=>copy(listText(),lists().flat().length+' itens copiados'));
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',()=>{hh();map.invalidateSize()});
 matUI();setMe(me);render();
 fetch('https://api.github.com/repos/ricardorca/atribuicao-2027-sbc').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.stargazers_count>0)$('ghn').textContent=j.stargazers_count}).catch(()=>{});
 }
