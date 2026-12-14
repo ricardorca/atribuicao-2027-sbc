@@ -75,6 +75,7 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 <div id="tgtrow" hidden><div class="lbl">Os botões “+” adicionam à:</div><div class="chips" id="tgt"><button class="chip" data-t="1" aria-pressed="true">Matrícula 1</button><button class="chip" data-t="2" aria-pressed="false">Matrícula 2</button></div></div>
 <div class="lbl">Nível da vaga</div><div class="chips" id="fn"></div>
 <div class="lbl">Turno</div><div class="chips" id="ft"></div>
+<div class="lbl">Dias em que quero fazer HTPC <span class="small">(pode marcar mais de um)</span></div><div class="chips" id="fh"></div>
 <div class="lbl">Onde</div>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><select id="fr"><option value="">Todas as regiões</option></select><button class="btn" id="pick" title="Clique e depois toque no mapa">📍 Meu ponto</button></div>
 <div id="distrow" hidden><div class="lbl">Até <b id="fdv"></b> em linha reta · <button class="btn" id="unpick" style="min-height:28px;padding:2px 8px">remover ponto</button></div><input type="range" id="fd" min="1" max="25" step="0.5" value="25" style="width:100%"></div>
@@ -172,7 +173,7 @@ footer{max-width:1700px;margin:auto;padding:14px 20px 30px;color:var(--mute);fon
 footer p{margin:5px 0;max-width:120ch}
 </style>
 <footer>
-<p><b>Regras usadas.</b> Períodos: manhã 7h–12h, tarde 12h–18h, noite 18h–23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h–18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
+<p><b>Regras usadas.</b> Períodos: manhã 7h–12h, tarde 12h–18h, noite 18h–23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. O filtro “Dias em que quero fazer HTPC” mostra a vaga quando pelo menos uma das opções de HTPC válidas para ela cai num dos dias marcados. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h–18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
 <p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição – Atribuição 2027, Professor I e II de Ed. Básica/Substituto – Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. – HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude).</p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -261,13 +262,14 @@ $('hide').addEventListener('change',()=>{save();render()});
 
 /* passo 2 */
 $('fn').innerHTML=NIV.map(([k,n])=>`<button class="chip lv" style="--c:${NC[k]}" data-n="${k}" aria-pressed="false">${n}</button>`).join('');
+$('fh').innerHTML=[2,3,4,5,6].map(d=>`<button class="chip" data-h="${d}" aria-pressed="false">${DN[d]}-feira</button>`).join('');
 $('ft').innerHTML=TUR.map(([k,n])=>`<button class="chip lv${k==='M'?' dk':''}" style="--c:${TC[k]}" data-t="${k}" aria-pressed="false">${n}</button>`).join('');
 [...new Set(E.map(e=>e.reg))].sort((a,b)=>a-b).forEach(r=>$('fr').insertAdjacentHTML('beforeend',`<option value="${r}">Região ${r} – ${esc(RN[r])}</option>`));
-['fn','ft'].forEach(i=>$(i).addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',!on(b));render(true)}));
+['fn','ft','fh'].forEach(i=>$(i).addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',!on(b));render(true)}));
 $('fr').addEventListener('change',()=>render(true));$('q').addEventListener('input',()=>render());$('fd').addEventListener('input',()=>render());
-$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fr').value='';$('q').value='';$('fd').value=25;render(true)});
-const fst=()=>({n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:$('fr').value,q:norm($('q').value.trim()),md:me?+$('fd').value:null});
-const catOk=(code,s)=>(!s.n.length||s.n.includes(C[code][0]))&&(!s.t.length||C[code][1].some(p=>s.t.includes(p)));
+$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip,#fh .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fr').value='';$('q').value='';$('fd').value=25;render(true)});
+const fst=()=>({h:[...document.querySelectorAll('#fh [aria-pressed=true]')].map(x=>+x.dataset.h),n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:$('fr').value,q:norm($('q').value.trim()),md:me?+$('fd').value:null});
+const catOk=(code,s,e)=>(!s.n.length||s.n.includes(C[code][0]))&&(!s.t.length||C[code][1].some(p=>s.t.includes(p)))&&(!e||!s.h||!s.h.length||opts(e,code).some(o=>s.h.includes(o.d)));
 
 /* mapa */
 const map=L.map('map',{zoomSnap:.25}).setView([-23.74,-46.56],11);
@@ -302,7 +304,7 @@ function vstat(e,k){const x={s:e.nome,c:k,h:null},bc=check(x).bad,side=where(e.n
  let other='';if(mat===2){const O=side===1?L2:L1;if(O.length&&!O.some(y=>side===1?pair(x,y).ok:pair(y,x).ok))other='não combina com nenhuma opção da outra matrícula'}
  return {bc,other}}
 function addBtns(e,s){
- return Object.entries(e.vagas).filter(([k])=>catOk(k,s)).map(([k,n])=>{const {bc,other}=vstat(e,k);if(bc.length&&$('hide').checked)return '';
+ return Object.entries(e.vagas).filter(([k])=>catOk(k,s,e)).map(([k,n])=>{const {bc,other}=vstat(e,k);if(bc.length&&$('hide').checked)return '';
   const w=where(e.nome,k),warn=bc.length||other;
   const tip=[bc.length&&'Bate com seus horários: '+bc.join(', '),other,'HTPC: '+fmtH(opts(e,k))].filter(Boolean).join(' · ');
   return `<button class="add${warn?' w':''}" style="--c:${NC[C[k][0]]}" data-s="${esc(e.nome)}" data-c="${k}" aria-pressed="${!!w}" title="${esc(tip)}">${w?'✓'+(mat===2?' M'+w:''):'+'} ${esc(C[k][2])} · <b>${n}</b>${warn?' ⚠':''}</button>`}).join('');
@@ -323,16 +325,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.add');if(!b)r
 function render(fit){
  const s=fst();
  const res=E.filter(e=>(!s.r||e.reg==s.r)&&(!s.q||norm(e.nome+' '+e.bairro+' '+e.end).includes(s.q))&&(s.md==null||e.dist<=s.md)).map(e=>{
-  const cats=Object.keys(e.vagas).filter(k=>catOk(k,s));const okc=cats.filter(k=>{const v=vstat(e,k);return !v.bc.length&&!v.other});
+  const cats=Object.keys(e.vagas).filter(k=>catOk(k,s,e));const okc=cats.filter(k=>{const v=vstat(e,k);return !v.bc.length&&!v.other});
   return {e,cats,okc,v:cats.reduce((a,k)=>a+e.vagas[k],0)}}).filter(r=>r.cats.length&&(!$('hide').checked||r.cats.some(k=>!vstat(r.e,k).bc.length)));
  res.sort((a,b)=>me?(a.e.dist-b.e.dist):(b.v-a.v||a.e.nome.localeCompare(b.e.nome,'pt')));
  $('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${me?' · por distância':' · por nº de vagas'}`;
- $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''} · HTPC ${esc(e.htpc_txt)||'—'}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
+ $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''} · HTPC ${esc(e.htpc_txt)||'—'}${e.eja_txt?' · HTPC EJA '+esc(e.eja_txt):''}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
  mg.clearLayers();const vmax=Math.max(1,...res.map(r=>r.v));const set=new Map(res.map(r=>[r.e.id,r]));const lst=new Set(L1.concat(mat===2?L2:[]).map(x=>x.s));
  E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r||e.reg==s.r)&&!s.q){m.setStyle({fillColor:'#9aa',color:'#fff',weight:1.5,dashArray:null,radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
   const lvv={};(r?r.cats:Object.keys(e.vagas)).forEach(k=>{const l=C[k][0];lvv[l]=(lvv[l]||0)+e.vagas[k]});
   const lv=Object.entries(lvv).sort((a,b)=>b[1]-a[1])[0]?.[0],c=NC[lv]||'#9aa',inl=lst.has(e.nome),conf=r&&!r.okc.length;
-  m.setStyle({fillColor:conf?'#fff':c,color:inl?'#ff2e7e':conf?c:'#fff',weight:inl?4:conf?3:1.5,dashArray:conf?'3 3':null,radius:r?5+9*Math.sqrt(r.v/vmax):7});m.setTooltipContent(`<b>${esc(e.nome)}</b><br>Região ${e.reg} · ${r?r.v:0} vaga(s) no filtro<br>HTPC: ${esc(e.htpc_txt)}`);mg.addLayer(m)});
+  m.setStyle({fillColor:conf?'#fff':c,color:inl?'#ff2e7e':conf?c:'#fff',weight:inl?4:conf?3:1.5,dashArray:conf?'3 3':null,radius:r?5+9*Math.sqrt(r.v/vmax):7});m.setTooltipContent(`<b>${esc(e.nome)}</b><br>Região ${e.reg} · ${r?r.v:0} vaga(s) no filtro<br>HTPC: ${esc(e.htpc_txt)||'—'}${e.eja_txt?'<br>HTPC EJA: '+esc(e.eja_txt):''}`);mg.addLayer(m)});
  $('leg').innerHTML=NIV.filter(([k])=>!s.n.length||s.n.includes(k)).map(([k,n])=>`<span><i style="background:${NC[k]}"></i>${n.replace(/ \(.*\)/,'')}</span>`).join('')+'<span><i style="background:#fff;border:2px dashed #555"></i>só vagas com conflito</span><span><i style="background:#fff;border:3px solid #ff2e7e"></i>na minha lista</span>';
  hiReg();if(fit&&res.length)map.fitBounds(L.latLngBounds(res.map(r=>[r.e.lat,r.e.lon])).pad(.15),{maxZoom:15});
  $('fdv').textContent=$('fd').value+' km';
@@ -341,9 +343,10 @@ function render(fit){
 
 function itemHTML(x,i,li){
  const e=byName[x.s],{bad,ok,o}=check(x),tu=TU(x.c);
- const hsel=x.h!=null&&o[x.h]?[o[x.h]]:(ok.length?[ok[0]]:o.slice(0,1));
+ const fh=fst().h,okp=ok.filter(h=>!fh.length||fh.includes(h.d));
+ const hsel=x.h!=null&&o[x.h]?[o[x.h]]:(okp.length?[okp[0]]:ok.length?[ok[0]]:o.slice(0,1));
  const cells=TUR.map(([p,n])=>`<span>${p}</span>`+[2,3,4,5,6].map(d=>{const t=tu.includes(p),h=hsel.some(z=>z.d===d&&ov(z.a,z.b,...PR[p])),b=busy.has(d+p);const cl=[t&&'tu',h&&'ht',b&&!t&&!h&&'bz',b&&(t||h)&&'x'].filter(Boolean).join(' ');return `<i class="${cl}" title="${DN[d]} ${n}${t?' · turno da vaga':''}${h?' · HTPC':''}${b?' · ocupado':''}">${h?'H':''}</i>`}).join('')).join('');
- const sel=o.length>1?`<select data-hl="${li}" data-i="${i}" aria-label="Escolher HTPC"><option value="">HTPC: escolher depois${ok.length?' (há opção livre)':''}</option>${o.map((h,j)=>`<option value="${j}"${x.h===j?' selected':''}>${esc(fmt1(h))}${hBusy(h)?' ⚠ bate':''}</option>`).join('')}</select>`:`<span class="small">HTPC ${esc(fmtH(o))}</span>`;
+ const sel=o.length>1?`<select data-hl="${li}" data-i="${i}" aria-label="Escolher HTPC"><option value="">HTPC: escolher depois${ok.length?' (há opção livre)':''}</option>${o.map((h,j)=>`<option value="${j}"${x.h===j?' selected':''}>${esc(fmt1(h))}${hBusy(h)?' ⚠ bate':''}${fst().h.length&&!fst().h.includes(h.d)?' · fora dos dias que quero':''}</option>`).join('')}</select>`:`<span class="small">HTPC ${esc(fmtH(o))}</span>`;
  return `<li class="it${bad.length?' bad':''}"><b>${i+1}</b><div><div class="t">${esc(e.nome)}</div><div class="c">${esc(C[x.c][2])} <span class="small">(${x.c}) · ${e.vagas[x.c]} vaga${e.vagas[x.c]==1?'':'s'}</span></div><div class="small">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div>${sel}</div></div>
  <div class="mv"><button data-m="-1" data-l="${li}" data-i="${i}" aria-label="Subir">↑</button><button data-m="1" data-l="${li}" data-i="${i}" aria-label="Descer">↓</button><button data-m="x" data-l="${li}" data-i="${i}" aria-label="Remover">✕</button></div>
  <div class="wk"><span></span>${Object.values(DN).map(d=>`<span>${d}</span>`).join('')}${cells}</div>${bad.length?`<div class="msg">Bate com seus horários: ${esc(bad.join(', '))}</div>`:''}</li>`;
