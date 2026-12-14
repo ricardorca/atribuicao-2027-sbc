@@ -332,8 +332,9 @@ let geoBusy=false;
 async function geo(q){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=br&viewbox=-46.66,-23.63,-46.40,-23.98&bounded=1&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
 $('addrf').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('addr').value.trim();if(!q||geoBusy)return;geoBusy=true;$('addrb').disabled=true;$('addrr').innerHTML='<li class="small">Buscando…</li>';
  try{let j=await geo(q);if(!j.length&&!/bernardo/i.test(q)&&!/^\d{5}-?\d{3}$/.test(q)){await new Promise(x=>setTimeout(x,1100));j=await geo(q+', São Bernardo do Campo')}
+  j.sort((x,y)=>(/São Bernardo do Campo/.test(y.display_name))-(/São Bernardo do Campo/.test(x.display_name)));
   $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região Sudeste|Brasil|São Paulo)(?=,|$)/g,''))}</button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente só rua e bairro, ou o CEP, ou toque no mapa.</li>';
-  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],x.display_name.split(',').slice(0,3).join(','));$('addrr').innerHTML='';map.setView(me,14);render()};
+  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());const c=p.find(s=>/São Bernardo do Campo|Santo André|Diadema|São Paulo|Mauá|São Caetano/.test(s));return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';map.setView(me,14);render()};
  }catch(_){$('addrr').innerHTML='<li class="small">A busca de endereço não funciona aqui dentro do Claude. Use o site (link do GitHub) ou toque no mapa.</li>'}
  finally{setTimeout(()=>{geoBusy=false;$('addrb').disabled=false},1100)}});
 
