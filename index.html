@@ -337,7 +337,7 @@ const rv=s=>{const m={I:1,V:5,X:10};let n=0;for(let i=0;i<s.length;i++){const a=
 const unroman=q=>q.replace(/\b([IVX]{1,6})\b(?= de )/g,(w,r)=>{const n=rv(r);return n>0&&n<32?ROM[n]:w});
 const dSBC=x=>Math.round(hav(-23.72,-46.56,+x.lat,+x.lon));
 async function geo(q){
- let all=[];for(const qq of [q,unroman(q)].filter((v,i,a)=>a.indexOf(v)===i)){
+ let all=[];for(const qq of [unroman(q),q].filter((v,i,a)=>a.indexOf(v)===i)){
   for(const reg of [1,0]){all=all.concat(await geo1(qq,reg));await sleep(1100)}
   if(all.length)break}
  const m=new Map();all.forEach(x=>m.set(x.display_name,x));
@@ -345,7 +345,7 @@ async function geo(q){
 $('addrf').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('addr').value.trim();if(!q||geoBusy)return;geoBusy=true;$('addrb').disabled=true;$('addrr').innerHTML='<li class="small">Buscando…</li>';
  try{const j=await geo(q);
   $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região [^,]+|Brasil)(?=,|$)/g,''))} <span class="small">· ${dSBC(x)} km de SBC</span></button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente rua e cidade (ex.: Rua Oratório, Santo André), o CEP, ou toque no mapa.</li>';
-  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());const c=p.find(s=>/São Bernardo do Campo|Santo André|Diadema|São Paulo|Mauá|São Caetano/.test(s));return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';map.setView(me,14);render()};
+  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());const ri=p.findIndex(s=>/^Região /.test(s));const c=ri>1?p[ri-2]:'';return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';map.setView(me,14);render()};
  }catch(_){$('addrr').innerHTML='<li class="small">A busca de endereço não funciona aqui dentro do Claude. Use o site (link do GitHub) ou toque no mapa.</li>'}
  finally{geoBusy=false;$('addrb').disabled=false}});
 
