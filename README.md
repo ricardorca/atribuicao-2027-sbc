@@ -1,4 +1,4 @@
-# Atribuição 2027 – monte sua lista de escolas (São Bernardo do Campo)
+# Atribuição 2027: escolha a melhor opção para você (São Bernardo do Campo)
 
 Ferramenta para professores da rede municipal de São Bernardo do Campo (Professor I e II de Ed. Básica/Substituto, fase única) montarem a lista de escolas da Atribuição 2027.
 
