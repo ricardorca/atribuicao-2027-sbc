@@ -88,10 +88,13 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 .sn{font-weight:600;cursor:pointer}
 .sm{font-size:12.5px;color:var(--mute)}
 .adds{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.add{border:1px solid var(--ok);color:var(--ok);background:var(--card);border-radius:8px;padding:4px 9px;cursor:pointer;font-size:13px;min-height:34px;text-align:left}
-.add.w{border-color:var(--warn);color:var(--warn)}
-.add[aria-pressed=true]{background:var(--ok);color:#fff}
-.add.w[aria-pressed=true]{background:var(--warn);color:#fff}
+.add{--c:#1b8a4b;border:1.5px solid var(--c);color:var(--ink);background:var(--card);border-radius:8px;padding:4px 9px 4px 7px;cursor:pointer;font-size:13px;min-height:34px;text-align:left;box-shadow:inset 4px 0 var(--c)}
+.add.w{border-style:dashed;opacity:.8}
+.add[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:none}
+.chip.lv[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chip.lv{box-shadow:inset 0 -3px var(--c)}
+.chip.lv[aria-pressed=true]{box-shadow:none}
+.chip.lv.dk[aria-pressed=true]{color:#06222e}
 .add b{font-family:'Space Grotesk'}
 </style>
 <ul id="res"></ul>
@@ -104,7 +107,7 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 #hov b{font-family:'Space Grotesk';font-size:17px;display:block}
 #note{position:absolute;right:12px;bottom:24px;z-index:500;background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:12.5px;max-width:300px;display:none}
 #leg{position:absolute;left:12px;bottom:24px;z-index:500;background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:8px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:3px 10px}
-#leg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid #fff}
+#leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-2px;border:1px solid #fff;box-sizing:border-box}
 #pickmsg{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--hot);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;display:none}
 .leaflet-container{font:inherit;background:var(--map)}
 .leaflet-tooltip{font:13px Inter,sans-serif}
@@ -115,7 +118,7 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 .leaflet-popup-content h3{font-size:16px;margin-bottom:4px}
 .leaflet-popup-content a{color:#c2185b}
 </style>
-<section id="mapwrap"><div id="map"></div><div id="hov">Passe o mouse sobre o mapa</div><div id="note"></div><div id="leg"><span><i style="background:var(--ok)"></i>tem vaga compatível</span><span><i style="background:var(--warn)"></i>só vagas com conflito</span><span><i style="background:#9aa"></i>sem vaga no filtro</span><span><i style="background:var(--hot)"></i>na minha lista</span></div><div id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
+<section id="mapwrap"><div id="map"></div><div id="hov">Passe o mouse sobre o mapa</div><div id="note"></div><div id="leg"></div><div id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
 
 <style>
 #lista{border-left:1px solid var(--line);display:flex;flex-direction:column}
@@ -181,6 +184,8 @@ const RN={1:"Taboão",2:"Rudge Ramos",3:"Paulicéia",4:"Jordanópolis",5:"Planal
 const C={"40I":["cr",["M","T"],"Integral 40h (escola define o turno)","C"],"30MINF":["inf",["M"],"Infantil 30h manhã","I"],"30TINF":["inf",["T"],"Infantil 30h tarde","I"],"30MFUND":["fun",["M"],"Fundamental 30h manhã","F"],"30TFUND":["fun",["T"],"Fundamental 30h tarde","F"],"40MIEM":["ti",["M"],"Infantil 40h integral manhã","I"],"40TIEM":["ti",["T"],"Infantil 40h integral tarde","I"],"40MFEM":["ti",["M"],"Fundamental 40h integral manhã","F"],"40TFEM":["ti",["T"],"Fundamental 40h integral tarde","F"],"30MEF":["ef",["M"],"Ed. Física 30h manhã",""],"30TEF":["ef",["T"],"Ed. Física 30h tarde",""],"30MTEF":["ef",["M","T"],"Ed. Física 30h manhã/tarde (parte em cada)",""],"40MTEF":["ef",["M","T"],"Ed. Física 40h manhã/tarde (parte em cada)",""],"24NEF":["ef",["N"],"Ed. Física 24h noite (EJA)","J"],"24N":["noi",["N"],"Noite 24h (EJA)","J"]};
 const NIV=[["cr","Creche (integral 40h)"],["inf","Infantil 30h"],["fun","Fundamental 30h"],["ti","Tempo integral 40h"],["ef","Educação Física"],["noi","Noite 24h (EJA)"]];
 const TUR=[["M","Manhã"],["T","Tarde"],["N","Noite"]];
+const NC={cr:"#0277bd",inf:"#2e7d32",fun:"#ef6c00",ti:"#7b1fa2",ef:"#00838f",noi:"#6d4c41"};
+const TC={M:"#f9c22e",T:"#e0601b",N:"#283593"};
 const PR={M:[420,720],T:[720,1080],N:[1080,1380]};
 const DN={2:"2ª",3:"3ª",4:"4ª",5:"5ª",6:"6ª"};
 const PAL=["#4fc3f7","#ffb74d","#81c784","#ba68c8","#f06292","#4db6ac","#fff176","#9575cd","#e57373","#aed581","#64b5f6","#ffd54f","#a1887f","#90a4ae"];
@@ -255,8 +260,8 @@ $('busy').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!
 $('hide').addEventListener('change',()=>{save();render()});
 
 /* passo 2 */
-$('fn').innerHTML=NIV.map(([k,n])=>`<button class="chip" data-n="${k}" aria-pressed="false">${n}</button>`).join('');
-$('ft').innerHTML=TUR.map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="false">${n}</button>`).join('');
+$('fn').innerHTML=NIV.map(([k,n])=>`<button class="chip lv" style="--c:${NC[k]}" data-n="${k}" aria-pressed="false">${n}</button>`).join('');
+$('ft').innerHTML=TUR.map(([k,n])=>`<button class="chip lv${k==='M'?' dk':''}" style="--c:${TC[k]}" data-t="${k}" aria-pressed="false">${n}</button>`).join('');
 [...new Set(E.map(e=>e.reg))].sort((a,b)=>a-b).forEach(r=>$('fr').insertAdjacentHTML('beforeend',`<option value="${r}">Região ${r} – ${esc(RN[r])}</option>`));
 ['fn','ft'].forEach(i=>$(i).addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',!on(b));render(true)}));
 $('fr').addEventListener('change',()=>render(true));$('q').addEventListener('input',()=>render());$('fd').addEventListener('input',()=>render());
@@ -300,7 +305,7 @@ function addBtns(e,s){
  return Object.entries(e.vagas).filter(([k])=>catOk(k,s)).map(([k,n])=>{const {bc,other}=vstat(e,k);if(bc.length&&$('hide').checked)return '';
   const w=where(e.nome,k),warn=bc.length||other;
   const tip=[bc.length&&'Bate com seus horários: '+bc.join(', '),other,'HTPC: '+fmtH(opts(e,k))].filter(Boolean).join(' · ');
-  return `<button class="add${warn?' w':''}" data-s="${esc(e.nome)}" data-c="${k}" aria-pressed="${!!w}" title="${esc(tip)}">${w?'✓'+(mat===2?' M'+w:''):'+'} ${esc(C[k][2])} · <b>${n}</b>${warn?' ⚠':''}</button>`}).join('');
+  return `<button class="add${warn?' w':''}" style="--c:${NC[C[k][0]]}" data-s="${esc(e.nome)}" data-c="${k}" aria-pressed="${!!w}" title="${esc(tip)}">${w?'✓'+(mat===2?' M'+w:''):'+'} ${esc(C[k][2])} · <b>${n}</b>${warn?' ⚠':''}</button>`}).join('');
 }
 function popup(e){
  return `<h3>${esc(e.nome)}</h3><div class="sm">Região ${e.reg} – ${esc(RN[e.reg])} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div class="sm">${esc(e.end)}${e.tel?' · Tel. '+esc(e.tel):''}</div>
@@ -324,9 +329,11 @@ function render(fit){
  $('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${me?' · por distância':' · por nº de vagas'}`;
  $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''} · HTPC ${esc(e.htpc_txt)||'—'}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
  mg.clearLayers();const vmax=Math.max(1,...res.map(r=>r.v));const set=new Map(res.map(r=>[r.e.id,r]));const lst=new Set(L1.concat(mat===2?L2:[]).map(x=>x.s));
- E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r||e.reg==s.r)&&!s.q){m.setStyle({fillColor:'#9aa',radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
-  const c=lst.has(e.nome)?'#ff2e7e':r&&r.okc.length?'#1b8a4b':'#e08a00';
-  m.setStyle({fillColor:c,radius:r?5+9*Math.sqrt(r.v/vmax):7});m.setTooltipContent(`<b>${esc(e.nome)}</b><br>Região ${e.reg} · ${r?r.v:0} vaga(s) no filtro<br>HTPC: ${esc(e.htpc_txt)}`);mg.addLayer(m)});
+ E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r||e.reg==s.r)&&!s.q){m.setStyle({fillColor:'#9aa',color:'#fff',weight:1.5,dashArray:null,radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
+  const lvv={};(r?r.cats:Object.keys(e.vagas)).forEach(k=>{const l=C[k][0];lvv[l]=(lvv[l]||0)+e.vagas[k]});
+  const lv=Object.entries(lvv).sort((a,b)=>b[1]-a[1])[0]?.[0],c=NC[lv]||'#9aa',inl=lst.has(e.nome),conf=r&&!r.okc.length;
+  m.setStyle({fillColor:conf?'#fff':c,color:inl?'#ff2e7e':conf?c:'#fff',weight:inl?4:conf?3:1.5,dashArray:conf?'3 3':null,radius:r?5+9*Math.sqrt(r.v/vmax):7});m.setTooltipContent(`<b>${esc(e.nome)}</b><br>Região ${e.reg} · ${r?r.v:0} vaga(s) no filtro<br>HTPC: ${esc(e.htpc_txt)}`);mg.addLayer(m)});
+ $('leg').innerHTML=NIV.filter(([k])=>!s.n.length||s.n.includes(k)).map(([k,n])=>`<span><i style="background:${NC[k]}"></i>${n.replace(/ \(.*\)/,'')}</span>`).join('')+'<span><i style="background:#fff;border:2px dashed #555"></i>só vagas com conflito</span><span><i style="background:#fff;border:3px solid #ff2e7e"></i>na minha lista</span>';
  hiReg();if(fit&&res.length)map.fitBounds(L.latLngBounds(res.map(r=>[r.e.lat,r.e.lon])).pad(.15),{maxZoom:15});
  $('fdv').textContent=$('fd').value+' km';
  renderList();
