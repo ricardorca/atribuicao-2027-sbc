@@ -96,7 +96,7 @@ select,input[type=search]{width:100%;min-height:40px;padding:6px 10px;border:1px
 <div class="lbl">Onde</div>
 <select id="fr"><option value="">Todas as regiões</option></select>
 <div class="lbl">Meu endereço (para ver a distância até as escolas)</div>
-<form id="addrf" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input type="search" id="addr" placeholder="Rua e número, ou CEP" autocomplete="street-address"><button class="btn hot" id="addrb">Buscar</button></form>
+<form id="addrf" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px"><input type="search" id="addr" placeholder="Rua, número e cidade, ou CEP" autocomplete="street-address"><button class="btn hot" id="addrb">Buscar</button></form>
 <ul id="addrr" style="list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px"></ul>
 <div class="small" style="margin-top:4px">ou <button class="btn" id="pick" style="min-height:30px;padding:2px 8px">📍 toque no mapa</button> · O endereço é enviado ao serviço de busca do OpenStreetMap só para achar o local, e fica salvo apenas neste navegador.</div>
 <div class="small" id="mel"></div>
@@ -297,7 +297,7 @@ $('ft').innerHTML=TUR.map(([k,n])=>`<button class="chip lv${k==='M'?' dk':''}" s
 [...new Set(E.map(e=>e.reg))].sort((a,b)=>a-b).forEach(r=>$('fr').insertAdjacentHTML('beforeend',`<option value="${r}">Região ${r} – ${esc(RN[r])}</option>`));
 ['fn','ft'].forEach(i=>$(i).addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',!on(b));render(true)}));
 $('fr').addEventListener('change',()=>render(true));$('q').addEventListener('input',()=>render());$('fd').addEventListener('input',()=>render());
-$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fh').querySelectorAll('[data-w]').forEach(c=>wset(c,false));$('fr').value='';$('q').value='';$('fd').value=25;render(true)});
+$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fh').querySelectorAll('[data-w]').forEach(c=>wset(c,false));$('fr').value='';$('q').value='';$('fd').value=$('fd').max;render(true)});
 const fst=()=>({h:[...document.querySelectorAll('#fh [data-w][aria-pressed=true]')].map(x=>x.dataset.w),n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:$('fr').value,q:norm($('q').value.trim()),md:me?+$('fd').value:null});
 const catOk=(code,s,e)=>(!s.n.length||s.n.includes(C[code][0]))&&(!s.t.length||C[code][1].some(p=>s.t.includes(p)))&&(!e||!s.h||!s.h.length||opts(e,code).some(o=>wantOk(o,s.h)));
 const wantOk=(o,H)=>H.some(k=>+k[0]===o.d&&ov(o.a,o.b,...PR[k[1]]));
@@ -324,19 +324,30 @@ const pinIcon=L.divIcon({className:'pin',iconSize:[30,42],iconAnchor:[15,41],pop
 const meIcon=L.divIcon({className:'pin',iconSize:[26,26],iconAnchor:[13,13],html:'<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#06222e" stroke="#fff" stroke-width="3"/><circle cx="13" cy="13" r="4" fill="#ff2e7e"/></svg>'});
 let pin=null,selId=null,meM=null,picking=false;
 const hav=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
-function setMe(ll,lab){me=ll;if(lab!==undefined)store.set('a27b-mel',lab);save();$('mel').textContent=me?'📍 Ponto marcado: '+(store.get('a27b-mel','')||'local tocado no mapa'):'';if(meM)map.removeLayer(meM);meM=me?L.marker(me,{icon:meIcon,zIndexOffset:900}).addTo(map).bindTooltip('Meu ponto'):null;E.forEach(e=>e.dist=me?Math.round(hav(me[0],me[1],e.lat,e.lon)*10)/10:null);$('distrow').hidden=!me}
+function setMe(ll,lab){me=ll;if(lab!==undefined)store.set('a27b-mel',lab);save();$('mel').textContent=me?'📍 Ponto marcado: '+(store.get('a27b-mel','')||'local tocado no mapa'):'';if(meM)map.removeLayer(meM);meM=me?L.marker(me,{icon:meIcon,zIndexOffset:900}).addTo(map).bindTooltip('Meu ponto'):null;E.forEach(e=>e.dist=me?Math.round(hav(me[0],me[1],e.lat,e.lon)*10)/10:null);$('distrow').hidden=!me;
+ if(me){const lo=Math.floor(Math.min(...E.map(e=>e.dist))),hi=Math.ceil(Math.max(...E.map(e=>e.dist))),f=$('fd');f.min=Math.max(1,lo+1);f.max=hi;f.value=hi}}
 $('pick').addEventListener('click',()=>{picking=true;$('pickmsg').style.display='block';map.getContainer().style.cursor='crosshair';$('mapwrap').scrollIntoView({block:'nearest'})});
 $('unpick').addEventListener('click',()=>{setMe(null,'');render()});
 map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render()});
 let geoBusy=false;
-async function geo(q){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=br&viewbox=-46.66,-23.63,-46.40,-23.98&bounded=1&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+const sleep=ms=>new Promise(x=>setTimeout(x,ms));
+async function geo1(q,reg){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=br'+(reg?'&viewbox=-47.25,-23.15,-45.85,-24.25&bounded=1':'')+'&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+const ROM=['','Um','Dois','Três','Quatro','Cinco','Seis','Sete','Oito','Nove','Dez','Onze','Doze','Treze','Quatorze','Quinze','Dezesseis','Dezessete','Dezoito','Dezenove','Vinte','Vinte e Um','Vinte e Dois','Vinte e Três','Vinte e Quatro','Vinte e Cinco','Vinte e Seis','Vinte e Sete','Vinte e Oito','Vinte e Nove','Trinta','Trinta e Um'];
+const rv=s=>{const m={I:1,V:5,X:10};let n=0;for(let i=0;i<s.length;i++){const a=m[s[i]],b=m[s[i+1]]||0;n+=a<b?-a:a}return n};
+const unroman=q=>q.replace(/\b([IVX]{1,6})\b(?= de )/g,(w,r)=>{const n=rv(r);return n>0&&n<32?ROM[n]:w});
+const dSBC=x=>Math.round(hav(-23.72,-46.56,+x.lat,+x.lon));
+async function geo(q){
+ let all=[];for(const qq of [q,unroman(q)].filter((v,i,a)=>a.indexOf(v)===i)){
+  for(const reg of [1,0]){all=all.concat(await geo1(qq,reg));await sleep(1100)}
+  if(all.length)break}
+ const m=new Map();all.forEach(x=>m.set(x.display_name,x));
+ return [...m.values()].sort((a,b)=>(/São Bernardo do Campo/.test(b.display_name))-(/São Bernardo do Campo/.test(a.display_name))||dSBC(a)-dSBC(b)).slice(0,6)}
 $('addrf').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('addr').value.trim();if(!q||geoBusy)return;geoBusy=true;$('addrb').disabled=true;$('addrr').innerHTML='<li class="small">Buscando…</li>';
- try{let j=await geo(q);if(!j.length&&!/bernardo/i.test(q)&&!/^\d{5}-?\d{3}$/.test(q)){await new Promise(x=>setTimeout(x,1100));j=await geo(q+', São Bernardo do Campo')}
-  j.sort((x,y)=>(/São Bernardo do Campo/.test(y.display_name))-(/São Bernardo do Campo/.test(x.display_name)));
-  $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região Sudeste|Brasil|São Paulo)(?=,|$)/g,''))}</button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente só rua e bairro, ou o CEP, ou toque no mapa.</li>';
+ try{const j=await geo(q);
+  $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região [^,]+|Brasil)(?=,|$)/g,''))} <span class="small">· ${dSBC(x)} km de SBC</span></button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente rua e cidade (ex.: Rua Oratório, Santo André), o CEP, ou toque no mapa.</li>';
   $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());const c=p.find(s=>/São Bernardo do Campo|Santo André|Diadema|São Paulo|Mauá|São Caetano/.test(s));return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';map.setView(me,14);render()};
  }catch(_){$('addrr').innerHTML='<li class="small">A busca de endereço não funciona aqui dentro do Claude. Use o site (link do GitHub) ou toque no mapa.</li>'}
- finally{setTimeout(()=>{geoBusy=false;$('addrb').disabled=false},1100)}});
+ finally{geoBusy=false;$('addrb').disabled=false}});
 
 /* botões de adicionar */
 const where=(s,c)=>L1.some(x=>x.s===s&&x.c===c)?1:mat===2&&L2.some(x=>x.s===s&&x.c===c)?2:0;
