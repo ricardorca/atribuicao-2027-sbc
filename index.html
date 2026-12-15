@@ -95,11 +95,19 @@ select,input[type=search]{width:100%;min-height:40px;padding:7px 10px;border:1px
 .tag button:hover{background:#cfe2da}
 .rtags .clr{border:0;background:none;color:var(--mute);font-size:12.5px;text-decoration:underline;cursor:pointer}
 .rs{position:relative}
-#rsug{position:absolute;left:0;right:0;top:44px;z-index:20;list-style:none;margin:0;padding:4px;background:var(--sf);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #0002}
+#rsug{list-style:none;margin:4px 0 0;padding:4px;max-height:340px;overflow-y:auto;background:var(--sf);border:1px solid var(--ac);border-radius:8px}
+#rsug[hidden]{display:none}
 #rsug button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
 #rsug button:hover,#rsug button:focus{background:var(--soft)}
 #rsug small{color:var(--mute)}
 #rsug .on{color:var(--ac);font-weight:600}
+#rsug .rn{display:flex;align-items:flex-start;gap:9px;text-align:left}
+#rsug .cb{flex:none;width:16px;height:16px;border:1.5px solid var(--mute);border-radius:4px;margin-top:2px;display:grid;place-items:center;font-size:11px;color:#fff}
+#rsug .on .cb{background:var(--ac);border-color:var(--ac)}
+#rsug .nb{font-weight:600;min-width:18px}
+#rsug .hd{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 4px;font-size:12px;color:var(--mute)}
+#rsug .hd button{width:auto;padding:2px 4px;color:var(--ac);text-decoration:underline;font-size:12px}
+.rs input{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 17px,calc(100% - 13px) 17px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
 #addrr{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 #addrr button{width:100%;text-align:left;border:1px solid var(--line);background:var(--sf);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px}
 #addrr button:hover{border-color:var(--ac)}
@@ -236,8 +244,8 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <input type="range" id="fd" min="1" max="30" step="0.5" value="5" aria-label="Raio em km"></div>
 <div class="lbl">Regiões</div>
 <div class="rtags" id="rtags"></div>
-<div class="rs"><input type="search" id="rq2" placeholder="Digite um bairro ou região (ex.: Baeta Neves)" autocomplete="off" aria-label="Buscar região por bairro"><ul id="rsug" hidden></ul></div>
-<div class="small">Ou toque nas regiões no mapa.</div>
+<div class="rs"><input type="search" id="rq2" placeholder="Escolher regiões (clique ou digite um bairro)" autocomplete="off" aria-label="Escolher regiões" aria-expanded="false"><ul id="rsug" hidden></ul></div>
+<div class="small">Também dá para tocar nas regiões no mapa.</div>
 <div hidden><button type="button" id="frall"></button><span id="frs"></span><div id="frl"></div></div>
 </div></details>
 
@@ -361,17 +369,20 @@ const regSum=()=>{const r=regSel();$('rtags').innerHTML=r.length?r.map(x=>`<span
 $('rtags').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='rclr'){document.querySelectorAll('#frl input').forEach(x=>x.checked=false)}else{const i=document.querySelector(`#frl input[value="${b.dataset.x}"]`);if(i)i.checked=false}regSum();render(true)});
 const RIDX=[];Object.entries(RN).forEach(([r,n])=>{RIDX.push({k:'Região '+r+' '+n,r:+r,t:`Região ${r}`,s:n});n.split('/').forEach(p=>RIDX.push({k:p.trim(),r:+r,t:p.trim().replace(/^Jd\. /,'Jardim ').replace(/^V\. /,'Vila ').replace(/^Pq\. /,'Parque '),s:`Região ${r}`}))});
 [...new Set(E.map(e=>e.reg+'|'+e.bairro))].forEach(x=>{const [r,b]=x.split('|');RIDX.push({k:b,r:+r,t:b,s:`Região ${r}`})});
-const rsug=()=>{const q=norm($('rq2').value.trim());if(q.length<2){$('rsug').hidden=true;return}const sel=regSel();
- const by=new Map();RIDX.filter(x=>norm(x.k).includes(q)).forEach(x=>{const g=by.get(x.r)||{r:x.r,names:[],st:false};const nm=/^Região /.test(x.t)?null:x.t;if(nm&&!g.names.includes(nm))g.names.push(nm);if(norm(x.k).startsWith(q)||norm(x.t).startsWith(q))g.st=true;by.set(x.r,g)});
- const m=[...by.values()].sort((a,b)=>b.st-a.st||a.r-b.r).slice(0,7);
- $('rsug').innerHTML=m.length?m.map(x=>`<li><button type="button" data-r="${x.r}"${sel.includes(x.r)?' class="on"':''}><span>Região ${x.r} · ${esc(RN[x.r])}${sel.includes(x.r)?' ✓':''}</span><small>${esc(x.names.filter(n=>n!==RN[x.r]).slice(0,2).join(', '))}</small></button></li>`).join(''):'<li class="small" style="padding:8px">Nenhum bairro ou região com esse nome.</li>';$('rsug').hidden=false};
+const rsug=()=>{const q=norm($('rq2').value.trim()),sel=regSel();let m;
+ if(!q){m=Object.keys(RN).map(r=>({r:+r,names:[]}))}
+ else{const by=new Map();RIDX.filter(x=>norm(x.k).includes(q)).forEach(x=>{const g=by.get(x.r)||{r:x.r,names:[],st:false};const nm=/^Região /.test(x.t)?null:x.t;if(nm&&!g.names.includes(nm))g.names.push(nm);if(norm(x.k).startsWith(q)||norm(x.t).startsWith(q))g.st=true;by.set(x.r,g)});m=[...by.values()].sort((a,b)=>b.st-a.st||a.r-b.r)}
+ $('rsug').innerHTML=(q?'':`<li class="hd"><span>${sel.length?sel.length+' selecionada'+(sel.length>1?'s':''):'Nenhuma = todas as regiões'}</span><button type="button" data-done="1">Concluir</button></li>`)+
+  (m.length?m.map(x=>{const on=sel.includes(x.r),ex=x.names.filter(n=>n!==RN[x.r]).slice(0,2).join(', ');return `<li><button type="button" class="rn${on?' on':''}" data-r="${x.r}" role="option" aria-selected="${on}"><span class="cb">${on?'✓':''}</span><span class="nb">${x.r}</span><span style="flex:1">${esc(RN[x.r])}${ex?`<small style="display:block">bairro: ${esc(ex)}</small>`:''}</span></button></li>`}).join(''):'<li class="small" style="padding:8px">Nenhum bairro ou região com esse nome.</li>');
+ $('rsug').hidden=false;$('rq2').setAttribute('aria-expanded','true')};
 $('rq2').addEventListener('input',rsug);$('rq2').addEventListener('focus',rsug);
-$('rsug').addEventListener('click',ev=>{const b=ev.target.closest('button[data-r]');if(!b)return;const i=document.querySelector(`#frl input[value="${b.dataset.r}"]`);if(i){i.checked=true;regSum();render(true)}$('rq2').value='';$('rsug').hidden=true});
-document.addEventListener('click',ev=>{if(!ev.target.closest('.rs'))$('rsug').hidden=true});
+$('rsug').addEventListener('click',ev=>{if(ev.target.closest('[data-done]')){$('rsug').hidden=true;$('rq2').setAttribute('aria-expanded','false');return}const b=ev.target.closest('button[data-r]');if(!b)return;const i=document.querySelector(`#frl input[value="${b.dataset.r}"]`);if(i){i.checked=!i.checked;regSum();render(true)}if($('rq2').value){$('rq2').value=''}rsug()});
+$('rq2').addEventListener('click',rsug);$('rq2').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('rsug').hidden=true;$('rq2').blur()}});
+document.addEventListener('click',ev=>{if(ev.target.isConnected&&!ev.target.closest('.rs')){$('rsug').hidden=true;$('rq2').setAttribute('aria-expanded','false')}});
 regSum();
 $('frl').addEventListener('change',()=>{regSum();render(true)});
 $('frall').addEventListener('click',()=>{document.querySelectorAll('#frl input').forEach(x=>x.checked=false);regSum();render(true)});
-const regToggle=r=>{const i=document.querySelector(`#frl input[value="${r}"]`);if(i){i.checked=!i.checked;regSum();render(true)}};$('q').addEventListener('input',()=>render());
+const regToggle=r=>{const i=document.querySelector(`#frl input[value="${r}"]`);if(i){i.checked=!i.checked;regSum();render(true);if(!$('rsug').hidden)rsug()}};$('q').addEventListener('input',()=>render());
 let rAll=false;
 $('rq').innerHTML=[2,5,10,15].map(k=>`<button class="chip" data-r="${k}">${k} km</button>`).join('')+'<button class="chip" data-r="0">sem limite</button>';
 const rSync=()=>{document.querySelectorAll('#rq .chip').forEach(c=>c.setAttribute('aria-pressed',rAll?c.dataset.r==='0':+c.dataset.r===+$('fd').value));store.set('a27b-r',rAll?0:+$('fd').value)};
