@@ -21,3 +21,6 @@ Esta ferramenta não é um sistema oficial da Prefeitura.
 
 ## Atualizar os dados
 Os dados ficam dentro de `index.html`. Para uma grade nova, gere o arquivo de novo e substitua `index.html`.
+
+## Uso e direitos
+Ferramenta **gratuita e de uso livre**. **É proibido qualquer uso comercial** (venda, cobrança de acesso, inclusão em produto ou serviço pago) sem autorização do autor. Os dados das escolas são informações públicas da Secretaria de Educação e não são objeto dessa restrição. Detalhes em [LICENSE](LICENSE).
