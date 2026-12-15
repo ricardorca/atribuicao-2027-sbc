@@ -77,6 +77,17 @@ select,input[type=search]{width:100%;min-height:40px;padding:7px 10px;border:1px
 .btn.lnk{border:0;background:none;padding:2px 0;min-height:0;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
 .sw{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:13.5px}
 .sw input{width:18px;height:18px;accent-color:var(--ac)}
+ .msel{position:relative}
+.msel>summary{list-style:none;cursor:pointer;min-height:40px;padding:8px 34px 8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sf);font-size:15px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msel>summary::-webkit-details-marker{display:none}
+.msel>summary::after{content:'';position:absolute;right:13px;top:14px;width:7px;height:7px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);transform:rotate(45deg)}
+.msel[open]>summary{border-color:var(--ac)}
+.mp{border:1px solid var(--line);border-radius:8px;background:var(--sf);margin-top:4px;padding:8px 10px}
+.mt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;max-height:260px;overflow-y:auto}
+.ml label{display:flex;align-items:center;gap:7px;font-size:13px;padding:4px 2px;cursor:pointer;line-height:1.25}
+.ml input{width:16px;height:16px;accent-color:var(--ac);flex:none}
+.ml b{font-weight:600;min-width:16px}
 #addrr{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 #addrr button{width:100%;text-align:left;border:1px solid var(--line);background:var(--sf);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:13px}
 #addrr button:hover{border-color:var(--ac)}
@@ -209,7 +220,9 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <div id="distrow" hidden><div class="lbl">Raio: <b id="fdv"></b> em linha reta · <button class="btn lnk" id="unpick">remover ponto</button></div>
 <div class="chips" id="rq"></div>
 <input type="range" id="fd" min="1" max="30" step="0.5" value="5" aria-label="Raio em km"></div>
-<div class="lbl">Região</div><select id="fr"><option value="">Todas as regiões</option></select>
+<div class="lbl">Regiões</div>
+<details class="msel" id="frd"><summary id="frs">Todas as regiões</summary>
+<div class="mp"><div class="mt"><button type="button" class="btn lnk" id="frall">Todas</button><span class="small">Marque uma ou mais. Também dá para clicar no mapa.</span></div><div class="ml" id="frl"></div></div></details>
 <div class="lbl">Escola ou bairro</div><input type="search" id="q" placeholder="Ex.: Baeta Neves, Tiradentes">
 </div></details>
 
@@ -326,17 +339,21 @@ const wset=(b,v)=>{b.setAttribute('aria-pressed',v);b.textContent=v?'✓':''};
 $('fh').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.d){const cs=[...$('fh').querySelectorAll(`[data-w^="${b.dataset.d}"]`)],all=cs.every(c=>on(c));cs.forEach(c=>wset(c,!all))}else wset(b,!on(b));render(true)});
 $('ft').innerHTML=TUR.map(([k,n])=>`<button class="chip lv${k==='M'?' dk':''}" style="--c:${TC[k]}" data-t="${k}" aria-pressed="false">${n}</button>`).join('');
-[...new Set(E.map(e=>e.reg))].sort((a,b)=>a-b).forEach(r=>$('fr').insertAdjacentHTML('beforeend',`<option value="${r}">Região ${r} – ${esc(RN[r])}</option>`));
+[...new Set(E.map(e=>e.reg))].sort((a,b)=>a-b).forEach(r=>$('frl').insertAdjacentHTML('beforeend',`<label><input type="checkbox" value="${r}"><b>${r}</b>${esc(RN[r])}</label>`));
 ['fn','ft'].forEach(i=>$(i).addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',!on(b));render(true)}));
-$('fr').addEventListener('change',()=>render(true));$('q').addEventListener('input',()=>render());
+const regSel=()=>[...document.querySelectorAll('#frl input:checked')].map(x=>+x.value);
+const regSum=()=>{const r=regSel();$('frs').textContent=!r.length?'Todas as regiões':r.length===1?`Região ${r[0]} – ${RN[r[0]]}`:`${r.length} regiões: ${r.join(', ')}`};
+$('frl').addEventListener('change',()=>{regSum();render(true)});
+$('frall').addEventListener('click',()=>{document.querySelectorAll('#frl input').forEach(x=>x.checked=false);regSum();render(true)});
+const regToggle=r=>{const i=document.querySelector(`#frl input[value="${r}"]`);if(i){i.checked=!i.checked;regSum();render(true)}};$('q').addEventListener('input',()=>render());
 let rAll=false;
 $('rq').innerHTML=[2,5,10,15].map(k=>`<button class="chip" data-r="${k}">${k} km</button>`).join('')+'<button class="chip" data-r="0">sem limite</button>';
 const rSync=()=>{document.querySelectorAll('#rq .chip').forEach(c=>c.setAttribute('aria-pressed',rAll?c.dataset.r==='0':+c.dataset.r===+$('fd').value));store.set('a27b-r',rAll?0:+$('fd').value)};
 const fitR=()=>{if(me&&circ&&!rAll)map.fitBounds(circ.getBounds(),{padding:[20,20]})};
 $('rq').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const r=+b.dataset.r;rAll=!r;if(r){if(r>+$('fd').max)$('fd').max=r;$('fd').value=r}render();fitR()});
 $('fd').addEventListener('input',()=>{rAll=false;render()});$('fd').addEventListener('change',fitR);
-$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fh').querySelectorAll('[data-w]').forEach(c=>wset(c,false));$('fr').value='';$('q').value='';rAll=false;render(true)});
-const fst=()=>({h:[...document.querySelectorAll('#fh [data-w][aria-pressed=true]')].map(x=>x.dataset.w),n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:$('fr').value,q:norm($('q').value.trim()),md:me&&!rAll?+$('fd').value:null});
+$('clr').addEventListener('click',()=>{document.querySelectorAll('#fn .chip,#ft .chip').forEach(c=>c.setAttribute('aria-pressed','false'));$('fh').querySelectorAll('[data-w]').forEach(c=>wset(c,false));document.querySelectorAll('#frl input').forEach(x=>x.checked=false);regSum();$('q').value='';rAll=false;render(true)});
+const fst=()=>({h:[...document.querySelectorAll('#fh [data-w][aria-pressed=true]')].map(x=>x.dataset.w),n:[...document.querySelectorAll('#fn [aria-pressed=true]')].map(x=>x.dataset.n),t:[...document.querySelectorAll('#ft [aria-pressed=true]')].map(x=>x.dataset.t),r:regSel(),q:norm($('q').value.trim()),md:me&&!rAll?+$('fd').value:null});
 const catOk=(code,s,e)=>(!s.n.length||s.n.includes(C[code][0]))&&(!s.t.length||C[code][1].some(p=>s.t.includes(p)))&&(!e||!s.h||!s.h.length||opts(e,code).some(o=>wantOk(o,s.h)));
 const wantOk=(o,H)=>H.some(k=>+k[0]===o.d&&ov(o.a,o.b,...PR[k[1]]));
 
@@ -351,9 +368,9 @@ const hov=$('hov');
 const regLayer=L.geoJSON(D.regioes,{style:f=>({color:'#8a96a1',weight:.8,fillColor:PAL[(f.properties.reg*5)%PAL.length],fillOpacity:.1}),onEachFeature:(f,l)=>{const r=f.properties.reg;
  l.on('mouseover',()=>{l.setStyle({weight:2,fillOpacity:.24});hov.innerHTML=`<b>Região ${r}</b>${esc(RN[r])}`});
  l.on('mouseout',()=>{regLayer.resetStyle(l);hiReg()});
- l.on('click',()=>{if(picking)return;$('fr').value=$('fr').value===String(r)?'':String(r);render(true)})}}).addTo(map);
+ l.on('click',()=>{if(picking)return;regToggle(r)})}}).addTo(map);
 regLayer.eachLayer(l=>L.tooltip({permanent:true,direction:'center',className:'rl',interactive:false}).setLatLng(l.getBounds().getCenter()).setContent(String(l.feature.properties.reg)).addTo(map));
-function hiReg(){const r=$('fr').value;regLayer.eachLayer(l=>{if(r&&String(l.feature.properties.reg)===r)l.setStyle({weight:2.5,color:'#1e5a48'})})}
+function hiReg(){const r=regSel();regLayer.eachLayer(l=>{if(r.includes(l.feature.properties.reg))l.setStyle({weight:2.5,color:'#1e5a48'})})}
 map.getContainer().addEventListener('mouseleave',()=>hov.textContent='Passe o mouse sobre o mapa');
 map.fitBounds(regLayer.getBounds(),{padding:[10,10]});
 const mg=L.layerGroup().addTo(map);
@@ -429,14 +446,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.add');if(!b)r
 
 function render(fit){
  const s=fst();
- const res=E.filter(e=>(!s.r||e.reg==s.r)&&(!s.q||norm(e.nome+' '+e.bairro+' '+e.end).includes(s.q))&&(s.md==null||e.dist<=s.md)).map(e=>{
+ const res=E.filter(e=>(!s.r.length||s.r.includes(e.reg))&&(!s.q||norm(e.nome+' '+e.bairro+' '+e.end).includes(s.q))&&(s.md==null||e.dist<=s.md)).map(e=>{
   const cats=Object.keys(e.vagas).filter(k=>catOk(k,s,e));const okc=cats.filter(k=>{const v=vstat(e,k);return !v.bc.length&&!v.other});
   return {e,cats,okc,v:cats.reduce((a,k)=>a+e.vagas[k],0)}}).filter(r=>r.cats.length&&(!$('hide').checked||r.cats.some(k=>!vstat(r.e,k).bc.length)));
  res.sort((a,b)=>me?(a.e.dist-b.e.dist):(b.v-a.v||a.e.nome.localeCompare(b.e.nome,'pt')));
  $('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${me?' · por distância':' · por nº de vagas'}`;
  $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm"><span>Região ${e.reg}, ${esc(e.bairro)}</span>${e.dist!=null?`<span>${e.dist} km</span>`:''}<span>HTPC ${esc(e.htpc_txt)||'—'}</span>${e.eja_txt?`<span>HTPC EJA ${esc(e.eja_txt)}</span>`:''}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
  mg.clearLayers();const vmax=Math.max(1,...res.map(r=>r.v));const set=new Map(res.map(r=>[r.e.id,r]));const lst=new Set(L1.concat(mat===2?L2:[]).map(x=>x.s));
- E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r||e.reg==s.r)&&!s.q){m.setStyle({fillColor:'#9aa',color:'#fff',weight:1.5,dashArray:null,radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
+ E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r.length||s.r.includes(e.reg))&&!s.q){m.setStyle({fillColor:'#9aa',color:'#fff',weight:1.5,dashArray:null,radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
   const lvv={};(r?r.cats:Object.keys(e.vagas)).forEach(k=>{const l=C[k][0];lvv[l]=(lvv[l]||0)+e.vagas[k]});
   const lv=Object.entries(lvv).sort((a,b)=>b[1]-a[1])[0]?.[0],c=NC[lv]||'#9aa',inl=lst.has(e.nome),conf=r&&!r.okc.length;
   m.setStyle({fillColor:conf?'#fff':c,color:inl?'#1e5a48':conf?c:'#fff',weight:inl?4:conf?3:1.5,dashArray:conf?'3 3':null,radius:r?4+7*Math.sqrt(r.v/vmax):6});m.setTooltipContent(`<b>${esc(e.nome)}</b><br>Região ${e.reg} · ${r?r.v:0} vaga(s) no filtro<br>HTPC: ${esc(e.htpc_txt)||'—'}${e.eja_txt?'<br>HTPC EJA: '+esc(e.eja_txt):''}`);mg.addLayer(m)});
@@ -444,7 +461,7 @@ function render(fit){
  hiReg();if(fit&&res.length)map.fitBounds(L.latLngBounds(res.map(r=>[r.e.lat,r.e.lon])).pad(.15),{maxZoom:15});
  $('s1').textContent=(mat===2?'2 matrículas':'')+(busy.size?(mat===2?', ':'')+busy.size+' horário'+(busy.size>1?'s':'')+' ocupado'+(busy.size>1?'s':''):'');
  $('s2').textContent=[s.n.length&&s.n.length+' nível'+(s.n.length>1?'is':''),s.t.length&&s.t.map(p=>({M:'manhã',T:'tarde',N:'noite'})[p]).join(', '),s.h.length&&'HTPC filtrado'].filter(Boolean).join(', ');
- $('s3').textContent=[me&&(rAll?'meu ponto':'até '+$('fd').value+' km'),s.r&&'região '+s.r].filter(Boolean).join(', ');
+ $('s3').textContent=[me&&(rAll?'meu ponto':'até '+$('fd').value+' km'),s.r.length&&(s.r.length===1?'região '+s.r[0]:s.r.length+' regiões')].filter(Boolean).join(', ');
  $('fdv').textContent=rAll?'qualquer distância':$('fd').value+' km';
  if(me){rSync();const km=+$('fd').value;if(rAll){if(circ){map.removeLayer(circ);circ=null}}else if(circ){circ.setLatLng(me).setRadius(km*1000)}else circ=L.circle(me,{radius:km*1000,color:'#1e5a48',weight:2,dashArray:'6 5',fillColor:'#1e5a48',fillOpacity:.06,interactive:false}).addTo(map)}
  renderList();
