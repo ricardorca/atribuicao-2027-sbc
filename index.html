@@ -225,6 +225,10 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 #empty{margin-left:auto;color:var(--mute)}
 
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:var(--sf);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px #0003;display:none;max-width:calc(100vw - 32px)}
+#imp{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2100;background:var(--sf);border:1px solid var(--ac);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px #0003;width:min(520px,calc(100vw - 24px))}
+#imp[hidden]{display:none}
+#imp p{margin:0 0 10px;font-size:14px}
+#imp .ib{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #toast button{background:none;border:0;color:inherit;font-weight:600;cursor:pointer;margin-left:10px;text-decoration:underline;text-underline-offset:3px}
 
 footer{padding:0 20px;border-top:1px solid var(--line);background:var(--sf)}
@@ -292,7 +296,7 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <div id="alerts"></div></div>
 <div class="wkl"><span><i style="background:var(--tu)"></i>turno da vaga</span><span><i style="background:var(--ac)"></i>HTPC</span><span><i style="background:repeating-linear-gradient(135deg,#4b5661 0 3px,#6d7883 3px 6px)"></i>meu compromisso</span><span><i style="background:var(--bad)"></i>conflito</span></div>
 <div id="items"></div><div id="combo"></div>
-<div id="ltools"><button class="btn pri" id="pdf">Baixar PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn" id="cp">Copiar texto</button><button class="btn lnk" id="empty">Esvaziar</button><span id="cmsg"></span></div>
+<div id="ltools"><button class="btn pri" id="pdf">Baixar PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn" id="lnk">Copiar link da minha lista</button><button class="btn" id="cp">Copiar texto</button><button class="btn lnk" id="empty">Esvaziar</button><span id="cmsg"></span></div>
 </div>
 </section>
 <section id="mapwrap"><div id="map"></div><div class="ov" id="hov">Toque numa região para filtrar</div><div class="ov" id="note"></div><div class="ov" id="leg"></div><button class="ov" id="mbig" type="button">Ampliar mapa</button><div class="ov" id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
@@ -302,6 +306,7 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição - Atribuição 2027, Professor I e II de Ed. Básica/Substituto - Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. - HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude). Busca de endereços: Nominatim, © colaboradores do OpenStreetMap.</p>
 </details></footer>
 <div id="toast" role="status"></div>
+<div id="imp" role="dialog" aria-live="polite" hidden><p id="impt"></p><div class="ib"><button class="btn pri" data-a="rep">Substituir minha lista</button><button class="btn" data-a="add">Juntar às minhas opções</button><button class="btn lnk" data-a="no">Ignorar</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
 <script>
@@ -566,7 +571,7 @@ function renderList(){
  $('alerts').innerHTML=al.join('');
  const n=ls.flat().length;$('lcount').textContent=n?`(${n})`:'';$('tcnt').textContent=n;
  $('gotol').hidden=!n;$('gotol').innerHTML=`<span>Minha lista: ${n} opç${n==1?'ão salva':'ões salvas'}</span><b>Ver e enviar</b>`;
- $('wa').href='https://wa.me/?text='+encodeURIComponent(listText());
+ $('wa').href='https://wa.me/?text='+encodeURIComponent(listText()+(n?'\n\nAbrir minha lista: '+shareLink():''));
 }
 const LL=l=>+l===2?L2:L1;
 function tab(w){const L=w==='L';$('tS').setAttribute('aria-selected',!L);$('tL').setAttribute('aria-selected',L);$('rcol').hidden=L;$('left').classList.toggle('L',L);$('lista').hidden=!L;$('left').scrollTop=0;$('rcol').scrollTop=0;$('lista').scrollTop=0}
@@ -609,13 +614,36 @@ $('res').addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(
 $('empty').addEventListener('click',ev=>{const bt=ev.currentTarget;if(bt.dataset.c!=='1'){bt.dataset.c='1';bt.textContent='Confirmar: esvaziar';setTimeout(()=>{bt.dataset.c='';bt.textContent='Esvaziar'},3000);return}L1=[];L2=[];save();render();bt.textContent='Esvaziar';bt.dataset.c=''});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('cmsg').textContent=msg}catch(_){$('cmsg').textContent='Não foi possível copiar aqui'}}
 const line=(x,i)=>{const e=byName[x.s],o=opts(e,x.c);return `${i+1}. ${x.s} - ${C[x.c][2]} (${x.c}) - Região ${e.reg} - HTPC: ${x.h!=null&&o[x.h]?fmt1(o[x.h]):fmtH(o)}`};
+const BASE='https://ricardorca.github.io/atribuicao-2027-sbc/';
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};
+const enc=Lx=>Lx.map(x=>x.h==null?[x.s,x.c]:[x.s,x.c,x.h]);
+function shareLink(){return BASE+'#lista='+b64e(JSON.stringify({v:1,m:mat,b:[...busy],l:[enc(L1),mat===2?enc(L2):[]]}))}
+$('lnk').addEventListener('click',()=>{if(!lists().flat().length){$('cmsg').textContent='Sua lista está vazia.';return}copy(shareLink(),'Link copiado. Envie para você mesmo e abra em qualquer aparelho para ver sua lista.')});
+function readHash(){
+ const m=location.hash.match(/^#lista=([A-Za-z0-9_-]+)/);if(!m)return;
+ const clear=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}};
+ let st;try{st=JSON.parse(b64d(m[1]))}catch(_){toast('Este link de lista está incompleto ou corrompido.');clear();return}
+ const raw=[(st.l||[])[0]||[],(st.l||[])[1]||[]],conv=a=>a.filter(x=>byName[x[0]]&&byName[x[0]].vagas[x[1]]).map(x=>({s:x[0],c:x[1],h:x[2]??null}));
+ const n1=conv(raw[0]),n2=conv(raw[1]),tot=raw[0].length+raw[1].length,ok=n1.length+n2.length,miss=tot-ok;
+ const note=miss?` ${miss} opç${miss>1?'ões':'ão'} do link não ${miss>1?'existem':'existe'} mais na grade de vagas e ${miss>1?'ficaram':'ficou'} de fora.`:'';
+ const apply=mode=>{
+  if(mode==='rep'){L1=n1;L2=n2;mat=st.m===2||n2.length?2:1;busy=new Set(Array.isArray(st.b)?st.b:[])}
+  else{const add=(A,B)=>B.forEach(x=>{if(!A.some(y=>y.s===x.s&&y.c===x.c))A.push(x)});add(L1,n1);add(L2,n2);if(n2.length)mat=2;(st.b||[]).forEach(k=>busy.add(k))}
+  document.querySelectorAll('#busy [data-b]').forEach(b=>b.setAttribute('aria-pressed',busy.has(b.dataset.b)));
+  save();matUI();render();tab('L');clear()};
+ if(!lists().flat().length&&!L2.length){apply('rep');toast(`Lista carregada do link: ${ok} opç${ok==1?'ão':'ões'}.${note}`);return}
+ $('impt').textContent=`Este link traz uma lista com ${ok} opç${ok==1?'ão':'ões'}, e você já tem ${L1.length+L2.length} salva${L1.length+L2.length==1?'':'s'} neste navegador. O que fazer?${note}`;
+ $('imp').hidden=false;
+ $('imp').onclick=ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;$('imp').hidden=true;if(b.dataset.a==='no'){clear();return}apply(b.dataset.a);toast(b.dataset.a==='rep'?'Lista substituída pela do link.':'Opções do link juntadas à sua lista.')};
+}
 $('cp').addEventListener('click',()=>copy(listText(),lists().flat().length+' itens copiados'));
 const isMob=()=>matchMedia('(max-width:799px)').matches;
 const view=v=>{document.body.classList.toggle('vmap',v==='M');$('vL').setAttribute('aria-pressed',v!=='M');$('vM').setAttribute('aria-pressed',v==='M');if(v==='M')setTimeout(()=>{map.invalidateSize();if(pin&&selId!=null)map.setView(pin.getLatLng(),15);else render(true)},60);scrollTo(0,0)};
 $('vL').addEventListener('click',()=>view('L'));$('vM').addEventListener('click',()=>view('M'));
 $('mbig').addEventListener('click',()=>{const b=document.body.classList.toggle('mbig');$('mbig').textContent=b?'Mostrar painel':'Ampliar mapa';setTimeout(()=>map.invalidateSize(),60)});
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',()=>{hh();map.invalidateSize()});
-matUI();setMe(me);render();
+matUI();setMe(me);render();readHash();addEventListener('hashchange',readHash);
 fetch('https://api.github.com/repos/ricardorca/atribuicao-2027-sbc').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.stargazers_count>0)$('ghn').textContent=j.stargazers_count}).catch(()=>{});
 }
 </script>
