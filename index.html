@@ -46,14 +46,14 @@ header h1 span{display:block;font-size:13px;font-weight:400;color:var(--mute);ma
 .gh small{font-size:12px;color:var(--mute);max-width:400px;line-height:1.35}
 @media(max-width:700px){header{flex-direction:column;align-items:flex-start}.gh{align-items:flex-start;text-align:left}}
 
-main{--lw:50%;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);height:calc(100vh - var(--hh,62px));min-height:560px}
-@media(max-width:999px){main{--lw:max(380px,50%)}}
+main{--lw:60%;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);height:calc(100vh - var(--hh,62px));min-height:560px}
+@media(max-width:999px){main{--lw:max(420px,58%)}}
 body.mbig main{grid-template-columns:minmax(0,1fr)}body.mbig #left{display:none}
 #vsw{display:none}
 #mbig{right:58px;top:12px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--ink)}
 #mbig:hover{border-color:var(--ink)}
 @media(min-width:1400px){
- main{--lw:55%}
+ main{--lw:60%}
  main #left{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"f t" "f r";overflow:hidden}
  main #tabs{grid-area:t;position:static;border-left:1px solid var(--line)}
  main #filt{grid-area:f;overflow-y:auto;grid-row:1/3;min-height:0}
@@ -362,7 +362,7 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <div id="toast" role="status"></div>
 <div id="inst" role="dialog" aria-labelledby="insth" hidden><button class="x" id="instx" aria-label="Fechar">✕</button><p id="insth"><b>Instalar como app</b></p><p class="small" id="instt"></p></div>
 <div id="cmpm" role="dialog" aria-modal="true" aria-labelledby="cmph" hidden><div class="cmpw"><div class="cmphd"><h2 id="cmph">Comparar opções</h2><button class="btn" id="cmpx">Fechar</button></div><div class="cmpsc"><table id="cmpt"></table></div></div></div>
-<div id="askstar" role="dialog" aria-labelledby="ast" hidden><button class="x" id="asx" aria-label="Fechar">✕</button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div><p id="ast"><b>Sua lista está pronta.</b> A ferramenta te ajudou?</p><p class="small">Dar uma estrela no GitHub é gratuito e leva dois cliques (é o "curtir" do GitHub; precisa de uma conta gratuita). Cada estrela ajuda a manter esta e outras ferramentas gratuitas para professores.<span id="asn"></span></p><div class="ib"><a class="star" id="asgo" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener">Dar estrela no GitHub</a><button class="btn" id="asdone">Já dei</button><button class="btn" id="asshare" type="button">Compartilhar com colegas</button><button class="btn lnk" id="aslater">Agora não</button></div></div></div>
+<div id="askstar" role="dialog" aria-labelledby="ast" hidden><button class="x" id="asx" aria-label="Fechar">✕</button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div><p id="ast"><b>Sua lista está pronta.</b> A ferramenta te ajudou?</p><p class="small">Dar uma estrela no GitHub é gratuito e leva dois cliques (é o "curtir" do GitHub; precisa de uma conta gratuita). Cada estrela ajuda a manter esta e outras ferramentas gratuitas para professores.<span id="asn"></span></p><div class="ib"><a class="star" id="asgo" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener">Dar estrela no GitHub</a><button class="btn" id="asdone">Já curti</button><button class="btn" id="asshare" type="button">Compartilhar com colegas</button><button class="btn lnk" id="aslater">Agora não</button></div></div></div>
 <div id="imp" role="dialog" aria-live="polite" hidden><p id="impt"></p><div class="ib"><button class="btn pri" data-a="rep">Substituir minha lista</button><button class="btn" data-a="add">Juntar às minhas opções</button><button class="btn lnk" data-a="no">Ignorar</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 
