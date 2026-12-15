@@ -30,15 +30,15 @@ header h1 span{display:block;font-size:13px;font-weight:400;color:var(--mute);ma
 .gh small{font-size:12px;color:var(--mute);max-width:400px;line-height:1.35}
 @media(max-width:700px){header{flex-direction:column;align-items:flex-start}.gh{align-items:flex-start;text-align:left}}
 
-main{--lw:500px;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);height:calc(100vh - var(--hh,62px));min-height:560px}
-@media(max-width:999px){main{--lw:400px}}
+main{--lw:50%;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);height:calc(100vh - var(--hh,62px));min-height:560px}
+@media(max-width:999px){main{--lw:max(380px,50%)}}
 body.mbig main{grid-template-columns:minmax(0,1fr)}body.mbig #left{display:none}
 #vsw{display:none}
 #mbig{right:58px;top:12px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--ink)}
 #mbig:hover{border-color:var(--ink)}
 @media(min-width:1400px){
- main{--lw:820px}
- main #left{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"f t" "f r";overflow:hidden}
+ main{--lw:55%}
+ main #left{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"f t" "f r";overflow:hidden}
  main #tabs{grid-area:t;position:static;border-left:1px solid var(--line)}
  main #filt{grid-area:f;overflow-y:auto;grid-row:1/3;min-height:0}
  main #rcol,main #lista{grid-area:r;overflow-y:auto;border-left:1px solid var(--line);min-height:0}
