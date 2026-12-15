@@ -516,8 +516,8 @@ function setMe(ll,lab){me=ll;if(lab!==undefined)store.set('a27b-mel',lab);save()
   if(sv===0)rAll=true;else{rAll=false;f.value=sv&&sv>=lo?sv:(lo<=5?5:Math.ceil(lo)+3)}}
  if(circ&&!me){map.removeLayer(circ);circ=null}}
 $('pick').addEventListener('click',()=>{if(isMob())view('M');picking=true;$('pickmsg').style.display='block';map.getContainer().style.cursor='crosshair';$('mapwrap').scrollIntoView({block:'nearest'})});
-$('unpick').addEventListener('click',()=>{setMe(null,'');render()});
-map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render();fitR()});
+$('unpick').addEventListener('click',()=>{store.set('a27b-meq','');setMe(null,'');render()});
+map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';store.set('a27b-meq','');setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render();fitR()});
 let geoBusy=false;
 const sleep=ms=>new Promise(x=>setTimeout(x,ms));
 async function geo1(q,reg){const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=br'+(reg?'&viewbox=-47.25,-23.15,-45.85,-24.25&bounded=1':'')+'&q='+encodeURIComponent(q);const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
@@ -548,7 +548,7 @@ async function geo(q){
 $('addrf').addEventListener('submit',async ev=>{ev.preventDefault();const q=$('addr').value.trim();if(!q||geoBusy)return;geoBusy=true;$('addrb').disabled=true;$('addrr').innerHTML='<li class="small">Buscando…</li>';
  try{const j=await geo(q);
   $('addrr').innerHTML=j.length?j.map((x,i)=>`<li><button data-i="${i}">${esc(x.display_name.replace(/, (Região [^,]+|Brasil)(?=,|$)/g,''))} <span class="small">· ${dSBC(x)} km de SBC</span></button></li>`).join('')+'<li class="small">Toque no resultado certo.</li>':'<li class="small">Não encontrei. Tente rua e cidade (ex.: Rua Oratório, Santo André), o CEP, ou toque no mapa.</li>';
-  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());if(/^CEP /.test(p[0]))return p.slice(0,2).concat(p.slice(-1)).join(', ');const ri=p.findIndex(s=>/^Região /.test(s));const c=ri>1?p[ri-2]:'';return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';render();fitR()};
+  $('addrr').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=j[+b.dataset.i];store.set('a27b-meq',$('addr').value.trim());setMe([+(+x.lat).toFixed(5),+(+x.lon).toFixed(5)],(()=>{const p=x.display_name.split(',').map(s=>s.trim());if(/^CEP /.test(p[0]))return p.slice(0,2).concat(p.slice(-1)).join(', ');const ri=p.findIndex(s=>/^Região /.test(s));const c=ri>1?p[ri-2]:'';return p.slice(0,2).join(', ')+(c&&!p.slice(0,2).includes(c)?', '+c:'')})());$('addrr').innerHTML='';render();fitR()};
  }catch(_){$('addrr').innerHTML='<li class="small">A busca de endereço não funciona aqui dentro do Claude. Use o site (link do GitHub) ou toque no mapa.</li>'}
  finally{geoBusy=false;$('addrb').disabled=false}});
 
@@ -717,7 +717,8 @@ $('asshare').addEventListener('click',e=>{e.stopPropagation();shareTool(true)});
 $('shcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(SHT+' '+BASE);$('shmsg').textContent='Link copiado. Cole no grupo ou na conversa.'}catch(_){$('shmsg').textContent=BASE}});
 document.addEventListener('click',e=>{if(!$('shm').hidden&&!$('shm').contains(e.target))shClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shm').hidden)shClose()});
-const routeUrl=e=>'https://www.google.com/maps/dir/?api=1'+(me?`&origin=${me[0]},${me[1]}`:'')+`&destination=${e.lat},${e.lon}&travelmode=transit`;
+const meQ=()=>{let q=store.get('a27b-meq','');if(!q)return '';const c=q.replace(/\D/g,'');if(/^\s*(cep\s*)?[\d.\-\s]{8,11}\s*$/i.test(q)&&c.length===8)q=c.slice(0,5)+'-'+c.slice(5)+', Brasil';return q};
+const routeUrl=e=>'https://www.google.com/maps/dir/?api=1'+(me?'&origin='+encodeURIComponent(meQ()||`${me[0]},${me[1]}`):'')+`&destination=${e.lat},${e.lon}&travelmode=transit`;
 const ISSUE='https://github.com/ricardorca/atribuicao-2027-sbc/issues/new';
 const issueUrl=e=>ISSUE+'?title='+encodeURIComponent(e?'Erro em: '+e.nome:'Erro na ferramenta')+'&labels=erro&body='+encodeURIComponent((e?`Escola: ${e.nome}\nRegião: ${e.reg}\n\n`:'')+'O que está errado (vaga, HTPC, endereço, localização no mapa ou outro):\n\n\nComo deveria ser (se souber, informe a fonte):\n');
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
