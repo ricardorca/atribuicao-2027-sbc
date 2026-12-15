@@ -268,8 +268,8 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <section id="mapwrap"><div id="map"></div><div class="ov" id="hov">Toque numa região para filtrar</div><div class="ov" id="note"></div><div class="ov" id="leg"></div><div class="ov" id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
 </main>
 <footer><p class="lic">© 2026 Ricardo A. de Araujo. Licença <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-NC 4.0</a>: uso livre com crédito ao autor; uso comercial proibido. Os dados das escolas são públicos. Não é um sistema oficial da Prefeitura.</p><details><summary>Como funciona, regras e fontes</summary>
-<p><b>Regras usadas.</b> Períodos: manhã 7h–12h, tarde 12h–18h, noite 18h–23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. O filtro “Quando quero fazer HTPC” mostra a vaga quando pelo menos uma das opções de HTPC válidas para ela cai num dos dias e períodos marcados. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h–18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
-<p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição – Atribuição 2027, Professor I e II de Ed. Básica/Substituto – Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. – HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude). Busca de endereços: Nominatim, © colaboradores do OpenStreetMap.</p>
+<p><b>Regras usadas.</b> Períodos: manhã 7h-12h, tarde 12h-18h, noite 18h-23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. O filtro “Quando quero fazer HTPC” mostra a vaga quando pelo menos uma das opções de HTPC válidas para ela cai num dos dias e períodos marcados. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h-18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
+<p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição - Atribuição 2027, Professor I e II de Ed. Básica/Substituto - Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. - HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude). Busca de endereços: Nominatim, © colaboradores do OpenStreetMap.</p>
 </details></footer>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -307,7 +307,7 @@ function opts(e,code){
  if(et&&et!=='J'&&s.some(h=>h.et)){const f=s.filter(h=>!h.et||h.et.includes(et));if(f.length)s=f}
  return s.map(h=>({d:h.d,a:mins(h.i),b:mins(h.f),i:h.i,f:h.f,m:h.m}));
 }
-const fmt1=h=>`${DN[h.d]} ${h.i}–${h.f}${h.m?' '+h.m:''}`;
+const fmt1=h=>`${DN[h.d]} ${h.i}-${h.f}${h.m?' '+h.m:''}`;
 const fmtH=hs=>hs.map(fmt1).join(' ou ')||'não informado na relação';
 const per={M:'manhã',T:'tarde',N:'noite'};
 const hBusy=h=>[...'MTN'].some(p=>busy.has(h.d+p)&&ov(h.a,h.b,...PR[p]));
@@ -471,7 +471,7 @@ function addBtns(e,s){
   return `<button class="add${warn?' w':''}" style="--c:${NC[C[k][0]]}" data-s="${esc(e.nome)}" data-c="${k}" aria-pressed="${!!w}" title="${esc(tip)}"><i></i><span class="lab">${esc(C[k][2])}</span><b>${n} vaga${n==1?'':'s'}</b><span class="act">${w?'Salva'+(mat===2?' M'+w:''):'Salvar'}</span></button>`}).join('');
 }
 function popup(e){
- return `<h3>${esc(e.nome)}</h3><div class="sm">Região ${e.reg} – ${esc(RN[e.reg])} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div class="sm">${esc(e.end)}${e.tel?' · Tel. '+esc(e.tel):''}</div>
+ return `<h3>${esc(e.nome)}</h3><div class="sm">Região ${e.reg} - ${esc(RN[e.reg])} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div class="sm">${esc(e.end)}${e.tel?' · Tel. '+esc(e.tel):''}</div>
  <div style="margin-top:6px"><b>HTPC:</b> ${esc(e.htpc_txt)||'—'}${e.eja_txt?`<br><b>HTPC EJA:</b> ${esc(e.eja_txt)}`:''}</div>
  <div style="margin-top:6px"><b>${e.vt} vagas.</b>${mat===2?` Adicionando à Matrícula ${tgt}.`:''}</div><div class="adds">${addBtns(e,{n:[],t:[]})||'<span class="sm">Sem vagas na grade.</span>'}</div>
  <div style="margin-top:6px"><a href="https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}" target="_blank" rel="noopener">Abrir no Google Maps</a></div>`}
@@ -526,7 +526,7 @@ function renderList(){
  if(mat===2&&L1.length&&L2.length){
   const M=L1.map(x=>L2.map(y=>pair(x,y)));const nOk=M.flat().filter(r=>r.ok).length;
   let first=null;outer:for(let i=0;i<L1.length;i++)for(let j=0;j<L2.length;j++)if(M[i][j].ok){first=[i,j];break outer}
-  cb=`<h3 class="mh" style="padding:4px 0 6px">Quais pares cabem juntos</h3><div style="overflow-x:auto"><table><tr><th>M1 \\ M2</th>${L2.map((y,j)=>`<th title="${esc(y.s+' – '+C[y.c][2])}">${j+1}</th>`).join('')}</tr>${L1.map((x,i)=>`<tr><th title="${esc(x.s+' – '+C[x.c][2])}">${i+1}</th>${M[i].map(r=>`<td class="${r.ok?'y':'n'}" title="${esc(r.ok?'Compatível'+(r.a||r.b?': HTPC '+[r.a&&'M1 '+fmt1(r.a),r.b&&'M2 '+fmt1(r.b)].filter(Boolean).join(', '):''):r.why)}">${r.ok?'✓':'✗'}</td>`).join('')}</tr>`).join('')}</table></div><div class="small" style="margin-top:4px">Passe o mouse (ou toque) numa célula para ver o motivo ou os HTPCs que funcionam.</div>`;
+  cb=`<h3 class="mh" style="padding:4px 0 6px">Quais pares cabem juntos</h3><div style="overflow-x:auto"><table><tr><th>M1 \\ M2</th>${L2.map((y,j)=>`<th title="${esc(y.s+' - '+C[y.c][2])}">${j+1}</th>`).join('')}</tr>${L1.map((x,i)=>`<tr><th title="${esc(x.s+' - '+C[x.c][2])}">${i+1}</th>${M[i].map(r=>`<td class="${r.ok?'y':'n'}" title="${esc(r.ok?'Compatível'+(r.a||r.b?': HTPC '+[r.a&&'M1 '+fmt1(r.a),r.b&&'M2 '+fmt1(r.b)].filter(Boolean).join(', '):''):r.why)}">${r.ok?'✓':'✗'}</td>`).join('')}</tr>`).join('')}</table></div><div class="small" style="margin-top:4px">Passe o mouse (ou toque) numa célula para ver o motivo ou os HTPCs que funcionam.</div>`;
   al.push(nOk?`<div class="al ok">${nOk} de ${L1.length*L2.length} pares são compatíveis. O melhor par pela sua ordem é M1 nº ${first[0]+1} + M2 nº ${first[1]+1}.</div>`:`<div class="al bad">Nenhum par entre as duas listas cabe junto. Veja os motivos no quadro.</div>`);
  }
  $('combo').innerHTML=cb;
@@ -543,11 +543,11 @@ function tab(w){const L=w==='L';$('tS').setAttribute('aria-selected',!L);$('tL')
 $('tS').addEventListener('click',()=>tab('S'));$('tL').addEventListener('click',()=>tab('L'));
 $('gotol').addEventListener('click',()=>tab('L'));
 let tt=null;function toast(msg){const el=$('toast');el.innerHTML=esc(msg)+' <button id="tgo">Ver lista</button>';el.style.display='block';$('tgo').onclick=()=>{tab('L');el.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3500)}
-const listText=()=>'Minha lista – Atribuição 2027 (SBC)\n\n'+lists().map((Lx,li)=>(mat===2?`Matrícula ${li+1}\n`:'')+Lx.map(line).join('\n')).join('\n\n');
+const listText=()=>'Minha lista - Atribuição 2027 (SBC)\n\n'+lists().map((Lx,li)=>(mat===2?`Matrícula ${li+1}\n`:'')+Lx.map(line).join('\n')).join('\n\n');
 
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 async function pdfLibs(){if(window.jspdf&&window.jspdf.jsPDF.API.autoTable)return;await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}
-const pdfSafe=s=>String(s??'').replace(/[–—]/g,'-').replace(/[⚠✓★⭐📍]/g,'').replace(/[^\x00-\xFF]/g,'');
+const pdfSafe=s=>String(s??'').replace(/[-—]/g,'-').replace(/[⚠✓★⭐📍]/g,'').replace(/[^\x00-\xFF]/g,'');
 $('pdf').addEventListener('click',async()=>{
  const n=lists().flat().length;if(!n){$('cmsg').textContent='Sua lista está vazia.';return}
  $('cmsg').textContent='Gerando PDF…';
@@ -578,7 +578,7 @@ $('items').addEventListener('change',ev=>{const s=ev.target.closest('select[data
 $('res').addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(f)focus(+f.dataset.f)});
 $('empty').addEventListener('click',ev=>{const bt=ev.currentTarget;if(bt.dataset.c!=='1'){bt.dataset.c='1';bt.textContent='Confirmar: esvaziar';setTimeout(()=>{bt.dataset.c='';bt.textContent='Esvaziar'},3000);return}L1=[];L2=[];save();render();bt.textContent='Esvaziar';bt.dataset.c=''});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('cmsg').textContent=msg}catch(_){$('cmsg').textContent='Não foi possível copiar aqui'}}
-const line=(x,i)=>{const e=byName[x.s],o=opts(e,x.c);return `${i+1}. ${x.s} – ${C[x.c][2]} (${x.c}) – Região ${e.reg} – HTPC: ${x.h!=null&&o[x.h]?fmt1(o[x.h]):fmtH(o)}`};
+const line=(x,i)=>{const e=byName[x.s],o=opts(e,x.c);return `${i+1}. ${x.s} - ${C[x.c][2]} (${x.c}) - Região ${e.reg} - HTPC: ${x.h!=null&&o[x.h]?fmt1(o[x.h]):fmtH(o)}`};
 $('cp').addEventListener('click',()=>copy(listText(),lists().flat().length+' itens copiados'));
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',()=>{hh();map.invalidateSize()});
 matUI();setMe(me);render();
