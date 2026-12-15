@@ -30,15 +30,42 @@ header h1 span{display:block;font-size:13px;font-weight:400;color:var(--mute);ma
 .gh small{font-size:12px;color:var(--mute);max-width:400px;line-height:1.35}
 @media(max-width:700px){header{flex-direction:column;align-items:flex-start}.gh{align-items:flex-start;text-align:left}}
 
-main{display:grid;grid-template-columns:420px minmax(0,1fr);height:calc(100vh - var(--hh,62px));min-height:560px}
-@media(max-width:1000px){main{grid-template-columns:360px minmax(0,1fr)}}
-@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);height:auto}#left{max-height:78vh}#mapwrap{height:62vh!important}}
+main{--lw:500px;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);height:calc(100vh - var(--hh,62px));min-height:560px}
+@media(max-width:999px){main{--lw:400px}}
+body.mbig main{grid-template-columns:minmax(0,1fr)}body.mbig #left{display:none}
+#vsw{display:none}
+#mbig{right:58px;top:12px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--ink)}
+#mbig:hover{border-color:var(--ink)}
+@media(min-width:1400px){
+ main{--lw:820px}
+ main #left{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"f t" "f r";overflow:hidden}
+ main #tabs{grid-area:t;position:static;border-left:1px solid var(--line)}
+ main #filt{grid-area:f;overflow-y:auto;grid-row:1/3;min-height:0}
+ main #rcol,main #lista{grid-area:r;overflow-y:auto;border-left:1px solid var(--line);min-height:0}
+ main #lista:not([hidden]){display:flex}
+ main .rhead{top:0}
+ #tS{pointer-events:auto}
+}
+@media(max-width:1399px){#left.L #filt{display:none}}
+@media(max-width:799px){
+ main{display:block;height:auto}
+ #vsw{display:grid;position:sticky;top:0;z-index:900;margin:8px 12px;width:calc(100% - 24px)}
+ main #left{max-height:none;overflow:visible;border-right:0}
+ header{padding:12px 14px}header h1{font-size:17px}.star{font-size:13px;padding:6px 11px}.gh small{font-size:11.5px}
+ #tabs{position:sticky;top:52px}
+ .rhead{top:100px}
+ body.vmap #left{display:none}
+ body:not(.vmap) #mapwrap{display:none}
+ #mapwrap{height:calc(100vh - 60px)!important}
+ #mbig{display:none}
+}
 .col{overflow-y:auto;min-height:0}
 #left{background:var(--sf);border-right:1px solid var(--line);display:flex;flex-direction:column}
 
 #tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;background:var(--sf);border-bottom:1px solid var(--line)}
 #tabs button{border:0;background:none;padding:13px 8px 11px;font-weight:600;font-size:14.5px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent;min-height:48px}
 #tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
+.cnt.soft{background:var(--soft);color:var(--mute)}.cnt.soft:empty{display:none}
 .cnt{display:inline-block;min-width:20px;background:var(--ac);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px;line-height:18px}
 
 details.sec{border-bottom:1px solid var(--line)}
@@ -206,7 +233,7 @@ footer summary{cursor:pointer;font-size:13.5px;color:var(--mute)}
 footer .lic{max-width:900px;margin:12px auto 0;font-size:12.5px;color:var(--mute)}
 footer .lic a{color:var(--ac)}
 footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
-@media print{header,#tabs,#paneS,#mapwrap,footer,#ltools,.mv,.it select,#toast{display:none!important}main{display:block;height:auto}#left{overflow:visible}#lista{display:flex!important}.it{break-inside:avoid}}
+@media print{header,#tabs,#filt,#rcol,#vsw,#mapwrap,footer,#ltools,.mv,.it select,#toast{display:none!important}main{display:block;height:auto}#left{overflow:visible}#lista{display:flex!important}.it{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -214,10 +241,11 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <h1>Atribuição 2027: escolha a melhor opção para você<span>Rede municipal de São Bernardo do Campo · Professor I e II de Ed. Básica/Substituto, fase única</span></h1>
 <div class="gh"><a class="star" id="ghstar" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener" title="Abre o repositório. Lá, clique em Star (precisa de conta no GitHub)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Dê uma estrela no GitHub <span id="ghn"></span></a><small>É gratuito e leva dois cliques. Cada estrela ajuda a manter esta e outras ferramentas gratuitas para professores.</small></div>
 </header>
+<div id="vsw" class="seg"><button class="chip" id="vL" aria-pressed="true">Lista</button><button class="chip" id="vM" aria-pressed="false">Mapa</button></div>
 <main>
 <section id="left" class="col">
-<div id="tabs" role="tablist"><button role="tab" id="tS" aria-selected="true">Buscar escolas</button><button role="tab" id="tL" aria-selected="false">Minha lista <span class="cnt" id="tcnt">0</span></button></div>
-<div id="paneS" role="tabpanel">
+<div id="tabs" role="tablist"><button role="tab" id="tS" aria-selected="true">Escolas <span class="cnt soft" id="scnt"></span></button><button role="tab" id="tL" aria-selected="false">Minha lista <span class="cnt" id="tcnt">0</span></button></div>
+<div id="filt">
 
 <details class="sec" id="p1" open><summary>Minha situação <small id="s1"></small></summary><div class="body">
 <div class="lbl">Matrículas nesta atribuição</div>
@@ -251,6 +279,8 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <div hidden><button type="button" id="frall"></button><span id="frs"></span><div id="frl"></div></div>
 </div></details>
 
+</div>
+<div id="rcol" role="tabpanel">
 <div class="rhead"><input type="search" id="q" placeholder="Buscar escola pelo nome ou endereço" aria-label="Buscar escola pelo nome ou endereço"><div class="rrow"><span class="small" id="rcount"></span><button class="btn lnk" id="clr">Limpar filtros</button></div></div>
 <ul id="res"></ul>
 <button id="gotol" hidden></button>
@@ -265,7 +295,7 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <div id="ltools"><button class="btn pri" id="pdf">Baixar PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn" id="cp">Copiar texto</button><button class="btn lnk" id="empty">Esvaziar</button><span id="cmsg"></span></div>
 </div>
 </section>
-<section id="mapwrap"><div id="map"></div><div class="ov" id="hov">Toque numa região para filtrar</div><div class="ov" id="note"></div><div class="ov" id="leg"></div><div class="ov" id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
+<section id="mapwrap"><div id="map"></div><div class="ov" id="hov">Toque numa região para filtrar</div><div class="ov" id="note"></div><div class="ov" id="leg"></div><button class="ov" id="mbig" type="button">Ampliar mapa</button><div class="ov" id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
 </main>
 <footer><p class="lic">© 2026 Ricardo A. de Araujo. Licença <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-NC 4.0</a>: uso livre com crédito ao autor; uso comercial proibido. Os dados das escolas são públicos. Não é um sistema oficial da Prefeitura.</p><details><summary>Como funciona, regras e fontes</summary>
 <p><b>Regras usadas.</b> Períodos: manhã 7h-12h, tarde 12h-18h, noite 18h-23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. O filtro “Quando quero fazer HTPC” mostra a vaga quando pelo menos uma das opções de HTPC válidas para ela cai num dos dias e períodos marcados. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h-18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
@@ -422,7 +452,7 @@ function setMe(ll,lab){me=ll;if(lab!==undefined)store.set('a27b-mel',lab);save()
  if(me){const lo=Math.min(...E.map(e=>e.dist)),hi=Math.ceil(Math.max(...E.map(e=>e.dist))),f=$('fd');f.max=Math.max(30,hi);const sv=store.get('a27b-r',null);
   if(sv===0)rAll=true;else{rAll=false;f.value=sv&&sv>=lo?sv:(lo<=5?5:Math.ceil(lo)+3)}}
  if(circ&&!me){map.removeLayer(circ);circ=null}}
-$('pick').addEventListener('click',()=>{picking=true;$('pickmsg').style.display='block';map.getContainer().style.cursor='crosshair';$('mapwrap').scrollIntoView({block:'nearest'})});
+$('pick').addEventListener('click',()=>{if(isMob())view('M');picking=true;$('pickmsg').style.display='block';map.getContainer().style.cursor='crosshair';$('mapwrap').scrollIntoView({block:'nearest'})});
 $('unpick').addEventListener('click',()=>{setMe(null,'');render()});
 map.on('click',ev=>{if(!picking)return;picking=false;$('pickmsg').style.display='none';map.getContainer().style.cursor='';setMe([+ev.latlng.lat.toFixed(5),+ev.latlng.lng.toFixed(5)],'');render();fitR()});
 let geoBusy=false;
@@ -489,7 +519,7 @@ function render(fit){
   const cats=Object.keys(e.vagas).filter(k=>catOk(k,s,e));const okc=cats.filter(k=>{const v=vstat(e,k);return !v.bc.length&&!v.other});
   return {e,cats,okc,v:cats.reduce((a,k)=>a+e.vagas[k],0)}}).filter(r=>r.cats.length&&(!$('hide').checked||r.cats.some(k=>!vstat(r.e,k).bc.length)));
  res.sort((a,b)=>me?(a.e.dist-b.e.dist):(b.v-a.v||a.e.nome.localeCompare(b.e.nome,'pt')));
- $('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${me?' · por distância':' · por nº de vagas'}`;
+ $('scnt').textContent=res.length;$('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${me?' · por distância':' · por nº de vagas'}`;
  $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm"><span>Região ${e.reg}, ${esc(e.bairro)}</span>${e.dist!=null?`<span>${e.dist} km</span>`:''}<span>HTPC ${esc(e.htpc_txt)||'—'}</span>${e.eja_txt?`<span>HTPC EJA ${esc(e.eja_txt)}</span>`:''}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
  mg.clearLayers();const vmax=Math.max(1,...res.map(r=>r.v));const set=new Map(res.map(r=>[r.e.id,r]));const lst=new Set(L1.concat(mat===2?L2:[]).map(x=>x.s));
  E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r.length||s.r.includes(e.reg))&&!s.q){m.setStyle({fillColor:'#9aa',color:'#fff',weight:1.5,dashArray:null,radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
@@ -539,7 +569,7 @@ function renderList(){
  $('wa').href='https://wa.me/?text='+encodeURIComponent(listText());
 }
 const LL=l=>+l===2?L2:L1;
-function tab(w){const L=w==='L';$('tS').setAttribute('aria-selected',!L);$('tL').setAttribute('aria-selected',L);$('paneS').hidden=L;$('lista').hidden=!L;$('left').scrollTop=0}
+function tab(w){const L=w==='L';$('tS').setAttribute('aria-selected',!L);$('tL').setAttribute('aria-selected',L);$('rcol').hidden=L;$('left').classList.toggle('L',L);$('lista').hidden=!L;$('left').scrollTop=0;$('rcol').scrollTop=0;$('lista').scrollTop=0}
 $('tS').addEventListener('click',()=>tab('S'));$('tL').addEventListener('click',()=>tab('L'));
 $('gotol').addEventListener('click',()=>tab('L'));
 let tt=null;function toast(msg){const el=$('toast');el.innerHTML=esc(msg)+' <button id="tgo">Ver lista</button>';el.style.display='block';$('tgo').onclick=()=>{tab('L');el.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3500)}
@@ -575,11 +605,15 @@ $('pdf').addEventListener('click',async()=>{
 $('items').addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;const A=LL(b.dataset.l),i=+b.dataset.i,m=b.dataset.m;
  if(m==='x')A.splice(i,1);else{const j=i+ +m;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]]}save();render()});
 $('items').addEventListener('change',ev=>{const s=ev.target.closest('select[data-hl]');if(!s)return;LL(s.dataset.hl)[+s.dataset.i].h=s.value===''?null:+s.value;save();render()});
-$('res').addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(f)focus(+f.dataset.f)});
+$('res').addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(f){if(isMob())view('M');setTimeout(()=>focus(+f.dataset.f),isMob()?80:0)}});
 $('empty').addEventListener('click',ev=>{const bt=ev.currentTarget;if(bt.dataset.c!=='1'){bt.dataset.c='1';bt.textContent='Confirmar: esvaziar';setTimeout(()=>{bt.dataset.c='';bt.textContent='Esvaziar'},3000);return}L1=[];L2=[];save();render();bt.textContent='Esvaziar';bt.dataset.c=''});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('cmsg').textContent=msg}catch(_){$('cmsg').textContent='Não foi possível copiar aqui'}}
 const line=(x,i)=>{const e=byName[x.s],o=opts(e,x.c);return `${i+1}. ${x.s} - ${C[x.c][2]} (${x.c}) - Região ${e.reg} - HTPC: ${x.h!=null&&o[x.h]?fmt1(o[x.h]):fmtH(o)}`};
 $('cp').addEventListener('click',()=>copy(listText(),lists().flat().length+' itens copiados'));
+const isMob=()=>matchMedia('(max-width:799px)').matches;
+const view=v=>{document.body.classList.toggle('vmap',v==='M');$('vL').setAttribute('aria-pressed',v!=='M');$('vM').setAttribute('aria-pressed',v==='M');if(v==='M')setTimeout(()=>{map.invalidateSize();if(pin&&selId!=null)map.setView(pin.getLatLng(),15);else render(true)},60);scrollTo(0,0)};
+$('vL').addEventListener('click',()=>view('L'));$('vM').addEventListener('click',()=>view('M'));
+$('mbig').addEventListener('click',()=>{const b=document.body.classList.toggle('mbig');$('mbig').textContent=b?'Mostrar painel':'Ampliar mapa';setTimeout(()=>map.invalidateSize(),60)});
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',()=>{hh();map.invalidateSize()});
 matUI();setMe(me);render();
 fetch('https://api.github.com/repos/ricardorca/atribuicao-2027-sbc').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.stargazers_count>0)$('ghn').textContent=j.stargazers_count}).catch(()=>{});
