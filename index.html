@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atribuição 2027: escolha a melhor opção para você (São Bernardo do Campo)</title>
 <meta name="claude:search" content="Ferramenta para professores da rede municipal de São Bernardo do Campo escolherem escolas na atribuição 2027. Marca horários ocupados, filtra vagas por nível, turno, HTPC e distância do endereço, e monta uma lista de opções com quadro semanal, alertas de conflito e exportação em PDF. Visual limpo em cinza, branco e verde-lousa, com mapa das regiões.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e5a48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,10 +25,13 @@ button,select,input{font:inherit;color:inherit}
 
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--sf);border-bottom:1px solid var(--line)}
 header h1{font-size:19px;line-height:1.2}
+header h1 i{font-style:normal}
 header h1 span{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
 .gh{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
 .star{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#3d2c00;background:#ffd54a;border:1px solid #e9b800;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
 .star:hover{background:#ffcb1f}
+.star .ss{display:none}
+@media(max-width:799px){.star .ss{display:inline}}
 .star svg{width:16px;height:16px;fill:#3d2c00}
 #ghn:not(:empty){background:#3d2c00;color:#ffd54a;border-radius:6px;padding:0 7px;font-size:12px;line-height:18px}
 .gh small{font-size:12px;color:var(--mute);max-width:400px;line-height:1.35}
@@ -51,7 +58,7 @@ body.mbig main{grid-template-columns:minmax(0,1fr)}body.mbig #left{display:none}
  main{display:block;height:auto}
  #vsw{display:grid;position:sticky;top:0;z-index:900;margin:8px 12px;width:calc(100% - 24px)}
  main #left{max-height:none;overflow:visible;border-right:0}
- header{padding:12px 14px}header h1{font-size:17px}.star{font-size:13px;padding:6px 11px}.gh small{font-size:11.5px}
+ header{padding:10px 14px;flex-direction:row!important;align-items:center!important;gap:10px}header h1{font-size:15.5px}header h1 span{font-size:12px}.gh small{display:none}header h1 .sub2{display:none}.gh{align-items:flex-end!important}.star{font-size:12.5px;padding:6px 10px;gap:5px}.star .sl{display:none}
  #tabs{position:sticky;top:52px}
  .rhead{top:100px}
  body.vmap #left{display:none}
@@ -68,6 +75,10 @@ body.mbig main{grid-template-columns:minmax(0,1fr)}body.mbig #left{display:none}
 .cnt.soft{background:var(--soft);color:var(--mute)}.cnt.soft:empty{display:none}
 .cnt{display:inline-block;min-width:20px;background:var(--ac);color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:4px;line-height:18px}
 
+#guia{margin:12px 14px 4px;padding:12px 14px;border:1px solid #b9d3c9;background:var(--acs);border-radius:10px;font-size:13.5px}
+#guia[hidden]{display:none}
+#guia .gt{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#guia ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 details.sec{border-bottom:1px solid var(--line)}
 details.sec>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:15px}
 details.sec>summary::-webkit-details-marker{display:none}
@@ -142,7 +153,8 @@ select,input[type=search]{width:100%;min-height:40px;padding:7px 10px;border:1px
 input[type=range]{width:100%;accent-color:var(--ac)}
 
 .rhead{display:flex;flex-direction:column;gap:6px;padding:10px 18px;background:var(--soft);border-bottom:1px solid var(--line);position:sticky;top:48px;z-index:5}
-.rrow{display:flex;justify-content:space-between;align-items:center}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.srt{display:flex;align-items:center;gap:6px}.srt select{min-height:32px;padding:3px 8px;font-size:13.5px;width:auto}
 .rhead input{min-height:36px;font-size:15px}
 #res{padding:0;margin:0}
 #res>li{list-style:none;padding:12px 18px;border-bottom:1px solid var(--line)}
@@ -150,6 +162,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .sn{font-weight:600;cursor:pointer;line-height:1.3}
 .sn:hover{text-decoration:underline;text-underline-offset:3px}
 .sm{font-size:12.5px;color:var(--mute);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.sm a.rt,.it a.rt{color:var(--ac);font-weight:500}
 .adds{display:flex;flex-direction:column;gap:2px;margin-top:8px}
 .add{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;align-items:center;gap:8px;border:0;border-radius:6px;background:none;padding:5px 6px;cursor:pointer;font-size:13.5px;text-align:left;width:100%}
 .add:hover{background:var(--soft)}
@@ -222,6 +235,8 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 #combo td.n{background:var(--bads);color:var(--bad)}
 #ltools{padding:12px 18px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:auto;position:sticky;bottom:0;background:var(--sf)}
 #cmsg{flex-basis:100%;font-size:12.5px;color:var(--mute)}
+#cmsg:empty{display:none}
+.lnote{flex-basis:100%;font-size:12px;color:var(--mute)}
 #empty{margin-left:auto;color:var(--mute)}
 
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:var(--sf);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px #0003;display:none;max-width:calc(100vw - 32px)}
@@ -233,6 +248,26 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 #askstar .ib{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #askstar .star svg{display:none}
 #askstar .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;width:30px;height:30px}
+.cmpk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);margin-top:6px;cursor:pointer}
+.cmpk input{width:16px;height:16px;accent-color:var(--ac)}
+#cmpbar{margin:4px 18px 0;padding:8px 12px;border:1px solid var(--ac);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;background:var(--acs)}
+#cmpbar[hidden]{display:none}
+#cmpm{position:fixed;inset:0;z-index:3000;background:#0007;display:grid;place-items:center;padding:16px}
+#cmpm[hidden]{display:none}
+.cmpw{background:var(--sf);border-radius:12px;width:min(1000px,100%);max-height:90vh;display:flex;flex-direction:column}
+.cmphd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cmphd h2{font-size:18px}
+.cmpsc{overflow:auto;padding:4px 18px 18px}
+#cmpt{border-collapse:collapse;width:100%;font-size:13.5px}
+#cmpt th,#cmpt td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;min-width:180px}
+#cmpt th{width:130px;min-width:110px;color:var(--mute);font-weight:500;position:sticky;left:0;background:var(--sf)}
+#cmpt thead td{font-weight:600;font-size:14.5px}
+#cmpt .wk{margin:0}
+#cmpt a{color:var(--ac);font-weight:500}
+#cmpt .bad{color:var(--bad)}#cmpt .ok{color:var(--ac)}
+#inst{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2060;background:var(--sf);border:1px solid var(--ac);border-radius:12px;padding:14px 40px 12px 16px;box-shadow:0 10px 34px #0003;width:min(460px,calc(100vw - 24px))}
+#inst[hidden]{display:none}#inst p{margin:0 0 6px;font-size:14px}#inst .small{font-size:13.5px;line-height:1.5}
+#inst .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;width:30px;height:30px}
 #imp{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2100;background:var(--sf);border:1px solid var(--ac);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px #0003;width:min(520px,calc(100vw - 24px))}
 #imp[hidden]{display:none}
 #imp p{margin:0 0 10px;font-size:14px}
@@ -250,14 +285,16 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 </head>
 <body>
 <header>
-<h1>Atribuição 2027: escolha a melhor opção para você<span>Rede municipal de São Bernardo do Campo · Professor I e II de Ed. Básica/Substituto, fase única</span></h1>
-<div class="gh"><a class="star" id="ghstar" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener" title="Abre o repositório. Lá, clique em Star (precisa de conta no GitHub)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>Dê uma estrela no GitHub <span id="ghn"></span></a><small>É gratuito e leva dois cliques. Cada estrela ajuda a manter esta e outras ferramentas gratuitas para professores.</small></div>
+<h1>Atribuição 2027: escolha a melhor opção para você<span>Rede municipal de São Bernardo do Campo<i class="sub2"> · Professor I e II de Ed. Básica/Substituto, fase única</i></span></h1>
+<div class="gh"><a class="star" id="ghstar" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener" title="Abre o repositório. Lá, clique em Star (precisa de conta no GitHub)."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span class="sl">Dê uma estrela no GitHub</span><span class="ss">Estrela</span> <span id="ghn"></span></a><small>É gratuito e leva dois cliques. Cada estrela ajuda a manter esta e outras ferramentas gratuitas para professores.</small></div>
 </header>
 <div id="vsw" class="seg"><button class="chip" id="vL" aria-pressed="true">Lista</button><button class="chip" id="vM" aria-pressed="false">Mapa</button></div>
 <main>
 <section id="left" class="col">
 <div id="tabs" role="tablist"><button role="tab" id="tS" aria-selected="true">Escolas <span class="cnt soft" id="scnt"></span></button><button role="tab" id="tL" aria-selected="false">Minha lista <span class="cnt" id="tcnt">0</span></button></div>
 <div id="filt">
+<div id="guia" hidden><div class="gt"><b>Como usar</b><button class="btn lnk" id="guiax">Entendi</button></div>
+<ol><li><b>Minha situação:</b> diga se são 1 ou 2 matrículas e marque horários em que já tem compromisso.</li><li><b>Vaga e HTPC / Localização:</b> filtre e toque em <b>Salvar</b> nas vagas que interessam.</li><li><b>Minha lista:</b> coloque em ordem de preferência e baixe o PDF ou copie o link.</li></ol></div>
 
 <details class="sec" id="p1" open><summary>Minha situação <small id="s1"></small></summary><div class="body">
 <div class="lbl">Matrículas nesta atribuição</div>
@@ -293,7 +330,7 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 
 </div>
 <div id="rcol" role="tabpanel">
-<div class="rhead"><input type="search" id="q" placeholder="Buscar escola pelo nome ou endereço" aria-label="Buscar escola pelo nome ou endereço"><div class="rrow"><span class="small" id="rcount"></span><button class="btn lnk" id="clr">Limpar filtros</button></div></div>
+<div class="rhead"><input type="search" id="q" placeholder="Buscar escola pelo nome ou endereço" aria-label="Buscar escola pelo nome ou endereço"><div class="rrow"><span class="small" id="rcount"></span><span class="srt"><label for="sort" class="small">Ordenar</label><select id="sort"><option value="auto">Automático</option><option value="vag">Mais vagas</option><option value="dist">Mais perto</option><option value="nome">Nome</option><option value="reg">Região</option></select></span></div><div class="rrow"><span></span><button class="btn lnk" id="clr">Limpar filtros</button></div></div>
 <ul id="res"></ul>
 <button id="gotol" hidden></button>
 </div>
@@ -303,17 +340,19 @@ footer p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
 <div id="ldesc"></div>
 <div id="alerts"></div></div>
 <div class="wkl"><span><i style="background:var(--tu)"></i>turno da vaga</span><span><i style="background:var(--ac)"></i>HTPC</span><span><i style="background:repeating-linear-gradient(135deg,#4b5661 0 3px,#6d7883 3px 6px)"></i>meu compromisso</span><span><i style="background:var(--bad)"></i>conflito</span></div>
-<div id="items"></div><div id="combo"></div>
-<div id="ltools"><button class="btn pri" id="pdf">Baixar PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn" id="lnk">Copiar link da minha lista</button><button class="btn" id="cp">Copiar texto</button><button class="btn lnk" id="empty">Esvaziar</button><span id="cmsg"></span></div>
+<div id="cmpbar" hidden></div><div id="items"></div><div id="combo"></div>
+<div id="ltools"><button class="btn pri" id="pdf">Baixar PDF</button><a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><button class="btn" id="lnk" title="O link guarda a lista como está agora. Se mudar algo, copie de novo.">Copiar link da minha lista</button><button class="btn" id="cp">Copiar texto</button><button class="btn lnk" id="empty">Esvaziar</button><span id="cmsg"></span><span class="lnote">O link guarda a lista como está agora. Se mudar algo, copie o link de novo.</span></div>
 </div>
 </section>
 <section id="mapwrap"><div id="map"></div><div class="ov" id="hov">Toque numa região para filtrar</div><div class="ov" id="note"></div><div class="ov" id="leg"></div><button class="ov" id="mbig" type="button">Ampliar mapa</button><div class="ov" id="pickmsg">Toque no mapa para marcar seu ponto</div></section>
 </main>
-<footer><p class="lic">© 2026 Ricardo A. de Araujo. Licença <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-NC 4.0</a>: uso livre com crédito ao autor; uso comercial proibido. Os dados das escolas são públicos. Não é um sistema oficial da Prefeitura.</p><details><summary>Como funciona, regras e fontes</summary>
+<footer><p class="lic"><button class="btn lnk" id="instb" type="button">Instalar como app no celular</button> · <a href="https://github.com/ricardorca/atribuicao-2027-sbc/issues/new?labels=erro&amp;title=Erro%20na%20ferramenta" target="_blank" rel="noopener" id="repf">Reportar erro ou sugerir melhoria</a> (abre o GitHub; precisa de conta gratuita). © 2026 Ricardo A. de Araujo. Licença <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY-NC 4.0</a>: uso livre com crédito ao autor; uso comercial proibido. Os dados das escolas são públicos. Não é um sistema oficial da Prefeitura.</p><details><summary>Como funciona, regras e fontes</summary>
 <p><b>Regras usadas.</b> Períodos: manhã 7h-12h, tarde 12h-18h, noite 18h-23h. A vaga ocupa o turno do nome em todos os dias da semana (ex.: 30MFUND = todas as manhãs). Na vaga 40I a escola define se o professor trabalha de manhã, à tarde ou misto; nas vagas 30MTEF e 40MTEF o horário tem parte de manhã e parte à tarde. Por isso essas três ocupam manhã e tarde. O filtro “Quando quero fazer HTPC” mostra a vaga quando pelo menos uma das opções de HTPC válidas para ela cai num dos dias e períodos marcados. Quando a escola tem mais de um horário de HTPC, o professor escolhe um: só há conflito se nenhum servir, e você pode fixar a opção em cada item. Quando a relação indica HTPC por etapa (C, I ou F), só valem os da etapa da vaga; HTPC e HTPC EJA não se misturam: as vagas da noite (24N e 24NEF), que são de EJA, usam só o HTPC EJA, e as demais vagas usam só o HTPC regular. Os HTPCs de EJA costumam ser à tarde (ex.: 16h-18h), então podem bater com uma vaga da tarde na outra matrícula. Com 1 matrícula, cada item da lista é uma alternativa e só é comparado com seus horários ocupados. Com 2 matrículas, cada item da Matrícula 1 é comparado com cada item da Matrícula 2: turnos não podem coincidir, o HTPC de uma não pode cair no turno da outra e os dois HTPCs não podem se sobrepor. A ferramenta verifica só horários; a carga horária de cada matrícula é definida pelo contrato do professor.</p>
 <p><b>Fontes:</b> “Relatório de Grade de Vagas em Processo de Atribuição - Atribuição 2027, Professor I e II de Ed. Básica/Substituto - Fase Única” (SE-311, 14/12/2026, 08:49); “Relação de U.E. - HTPC”; lista “Unidades Escolares por Região e modalidade de atendimento” (06/07/2026); mapa oficial da rede no Google My Maps. As vagas mudam durante a atribuição: confira a grade oficial mais recente. A EMEB Paulo Renato Costa Souza, Ministro (4 vagas: 40MFEM 2, 40TFEM 2) não tem localização nem HTPC nas fontes e não aparece aqui. Contornos das regiões aproximados; distância em linha reta. Sua lista e seus horários ficam salvos só neste navegador. Mapa: Esri (só aparece com o arquivo aberto fora do Claude). Busca de endereços: Nominatim, © colaboradores do OpenStreetMap.</p>
 </details></footer>
 <div id="toast" role="status"></div>
+<div id="inst" role="dialog" aria-labelledby="insth" hidden><button class="x" id="instx" aria-label="Fechar">✕</button><p id="insth"><b>Instalar como app</b></p><p class="small" id="instt"></p></div>
+<div id="cmpm" role="dialog" aria-modal="true" aria-labelledby="cmph" hidden><div class="cmpw"><div class="cmphd"><h2 id="cmph">Comparar opções</h2><button class="btn" id="cmpx">Fechar</button></div><div class="cmpsc"><table id="cmpt"></table></div></div></div>
 <div id="askstar" role="dialog" aria-labelledby="ast" hidden><button class="x" id="asx" aria-label="Fechar">✕</button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><div><p id="ast"><b>Sua lista está pronta.</b> A ferramenta te ajudou?</p><p class="small">Dar uma estrela no GitHub é gratuito e leva dois cliques (é o "curtir" do GitHub; precisa de uma conta gratuita). Cada estrela ajuda a manter esta e outras ferramentas gratuitas para professores.<span id="asn"></span></p><div class="ib"><a class="star" id="asgo" href="https://github.com/ricardorca/atribuicao-2027-sbc" target="_blank" rel="noopener">Dar estrela no GitHub</a><button class="btn" id="asdone">Já dei</button><button class="btn lnk" id="aslater">Agora não</button></div></div></div>
 <div id="imp" role="dialog" aria-live="polite" hidden><p id="impt"></p><div class="ib"><button class="btn pri" data-a="rep">Substituir minha lista</button><button class="btn" data-a="add">Juntar às minhas opções</button><button class="btn lnk" data-a="no">Ignorar</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -426,6 +465,7 @@ $('rsug').addEventListener('click',ev=>{if(ev.target.closest('[data-done]')){$('
 $('rq2').addEventListener('click',rsug);$('rq2').addEventListener('keydown',ev=>{if(ev.key==='Escape'){$('rsug').hidden=true;$('rq2').blur()}});
 document.addEventListener('click',ev=>{if(ev.target.isConnected&&!ev.target.closest('.rs')){$('rsug').hidden=true;$('rq2').setAttribute('aria-expanded','false')}});
 regSum();
+$('sort').addEventListener('change',()=>{if($('sort').value==='dist'&&!me){$('p3').open=true;$('addr').focus();$('addr').placeholder='Para ordenar por distância, informe seu endereço ou CEP'}render()});
 $('frl').addEventListener('change',()=>{regSum();render(true)});
 $('frall').addEventListener('click',()=>{document.querySelectorAll('#frl input').forEach(x=>x.checked=false);regSum();render(true)});
 const regToggle=r=>{const i=document.querySelector(`#frl input[value="${r}"]`);if(i){i.checked=!i.checked;regSum();render(true);if(!$('rsug').hidden)rsug()}};$('q').addEventListener('input',()=>render());
@@ -445,7 +485,7 @@ const map=L.map('map',{zoomSnap:.25}).setView([-23.74,-46.56],11);
 let tileErr=0;
 const bases={'Ruas (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),'Satélite (Esri)':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri'})};
 bases['Ruas (Esri)'].addTo(map);L.control.layers(bases,null,{position:'topright'}).addTo(map);
-Object.values(bases).forEach(b=>b.on('tileerror',()=>{if(!tileErr++){const n=$('note');n.style.display='block';n.textContent='As ruas não carregam dentro do Claude. Abra o arquivo HTML no navegador para ver o mapa de ruas.'}}));
+Object.values(bases).forEach(b=>b.on('tileerror',()=>{if(!tileErr++){const n=$('note');n.style.display='block';n.textContent='Não foi possível carregar o mapa de ruas. Verifique a conexão e recarregue a página.'}}));
 L.geoJSON(D.municipio,{style:{color:'#5e6873',weight:1.5,fill:false},interactive:false}).addTo(map);
 const hov=$('hov');
 const regLayer=L.geoJSON(D.regioes,{style:f=>({color:'#8a96a1',weight:.8,fillColor:PAL[(f.properties.reg*5)%PAL.length],fillOpacity:.1}),onEachFeature:(f,l)=>{const r=f.properties.reg;
@@ -518,7 +558,7 @@ function popup(e){
  return `<h3>${esc(e.nome)}</h3><div class="sm">Região ${e.reg} - ${esc(RN[e.reg])} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div class="sm">${esc(e.end)}${e.tel?' · Tel. '+esc(e.tel):''}</div>
  <div style="margin-top:6px"><b>HTPC:</b> ${esc(e.htpc_txt)||'—'}${e.eja_txt?`<br><b>HTPC EJA:</b> ${esc(e.eja_txt)}`:''}</div>
  <div style="margin-top:6px"><b>${e.vt} vagas.</b>${mat===2?` Adicionando à Matrícula ${tgt}.`:''}</div><div class="adds">${addBtns(e,{n:[],t:[]})||'<span class="sm">Sem vagas na grade.</span>'}</div>
- <div style="margin-top:6px"><a href="https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}" target="_blank" rel="noopener">Abrir no Google Maps</a></div>`}
+ <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 14px"><a href="${routeUrl(e)}" target="_blank" rel="noopener">Como chegar${me?" a partir do meu ponto":""}</a><a href="${issueUrl(e)}" target="_blank" rel="noopener" title="Abre o GitHub (precisa de conta gratuita)">Reportar erro nesta escola</a></div>`}
 function focus(id,fly=true){const e=E[id];selId=id;if(pin)map.removeLayer(pin);
  pin=L.marker([e.lat,e.lon],{icon:pinIcon,zIndexOffset:1000}).addTo(map).bindPopup(popup(e),{maxWidth:360}).openPopup();
  if(fly)map.setView([e.lat,e.lon],Math.max(map.getZoom(),14));
@@ -532,9 +572,10 @@ function render(fit){
  const res=E.filter(e=>(!s.r.length||s.r.includes(e.reg))&&(!s.q||norm(e.nome+' '+e.bairro+' '+e.end).includes(s.q))&&(s.md==null||e.dist<=s.md)).map(e=>{
   const cats=Object.keys(e.vagas).filter(k=>catOk(k,s,e));const okc=cats.filter(k=>{const v=vstat(e,k);return !v.bc.length&&!v.other});
   return {e,cats,okc,v:cats.reduce((a,k)=>a+e.vagas[k],0)}}).filter(r=>r.cats.length&&(!$('hide').checked||r.cats.some(k=>!vstat(r.e,k).bc.length)));
- res.sort((a,b)=>me?(a.e.dist-b.e.dist):(b.v-a.v||a.e.nome.localeCompare(b.e.nome,'pt')));
- $('scnt').textContent=res.length;$('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${me?' · por distância':' · por nº de vagas'}`;
- $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm"><span>Região ${e.reg}, ${esc(e.bairro)}</span>${e.dist!=null?`<span>${e.dist} km</span>`:''}<span>HTPC ${esc(e.htpc_txt)||'—'}</span>${e.eja_txt?`<span>HTPC EJA ${esc(e.eja_txt)}</span>`:''}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
+ const so=$('sort').value,byN=(a,b)=>a.e.nome.localeCompare(b.e.nome,'pt'),mode=so==='auto'?(me?'dist':'vag'):(so==='dist'&&!me?'vag':so);
+ res.sort((a,b)=>mode==='dist'?a.e.dist-b.e.dist:mode==='nome'?byN(a,b):mode==='reg'?a.e.reg-b.e.reg||byN(a,b):b.v-a.v||byN(a,b));
+ $('scnt').textContent=res.length;$('rcount').textContent=`${res.length} escolas · ${res.reduce((a,r)=>a+r.v,0)} vagas${({dist:' · mais perto primeiro',vag:' · mais vagas primeiro',nome:' · por nome',reg:' · por região'})[mode]}`;
+ $('res').innerHTML=res.length?res.map(({e})=>`<li data-id="${e.id}"${e.id===selId?' class="sel"':''}><div class="sn" data-f="${e.id}">${esc(e.nome)}</div><div class="sm"><span>Região ${e.reg}, ${esc(e.bairro)}</span><a class="rt" href="${routeUrl(e)}" target="_blank" rel="noopener">Como chegar</a>${e.dist!=null?`<span>${e.dist} km</span>`:''}<span>HTPC ${esc(e.htpc_txt)||'—'}</span>${e.eja_txt?`<span>HTPC EJA ${esc(e.eja_txt)}</span>`:''}</div><div class="adds">${addBtns(e,s)}</div></li>`).join(''):'<li class="sm">Nenhuma vaga com esses filtros. Tente tirar um filtro.</li>';
  mg.clearLayers();const vmax=Math.max(1,...res.map(r=>r.v));const set=new Map(res.map(r=>[r.e.id,r]));const lst=new Set(L1.concat(mat===2?L2:[]).map(x=>x.s));
  E.forEach(e=>{const r=set.get(e.id),m=marks[e.id];if(!r&&!lst.has(e.nome)){if(!$('hide').checked&&(!s.r.length||s.r.includes(e.reg))&&!s.q){m.setStyle({fillColor:'#9aa',color:'#fff',weight:1.5,dashArray:null,radius:4});m.setTooltipContent(`${esc(e.nome)}<br>sem vaga no filtro`);mg.addLayer(m)}return}
   const lvv={};(r?r.cats:Object.keys(e.vagas)).forEach(k=>{const l=C[k][0];lvv[l]=(lvv[l]||0)+e.vagas[k]});
@@ -550,13 +591,16 @@ function render(fit){
  renderList();
 }
 
+function hSel(x){const e=byName[x.s],{ok,o}=check(x),fh=fst().h,okp=ok.filter(h=>!fh.length||wantOk(h,fh));return x.h!=null&&o[x.h]?[o[x.h]]:(okp.length?[okp[0]]:ok.length?[ok[0]]:o.slice(0,1))}
+function wkHTML(x){const tu=TU(x.c),hsel=hSel(x);return '<span></span>'+Object.values(DN).map(d=>`<span>${d}</span>`).join('')+TUR.map(([p,n])=>`<span>${p}</span>`+[2,3,4,5,6].map(d=>{const t=tu.includes(p),h=hsel.some(z=>z.d===d&&ov(z.a,z.b,...PR[p])),b=busy.has(d+p);const cl=[t&&'tu',h&&'ht',b&&!t&&!h&&'bz',b&&(t||h)&&'x'].filter(Boolean).join(' ');return `<i class="${cl}" title="${DN[d]} ${n}${t?' · turno da vaga':''}${h?' · HTPC':''}${b?' · ocupado':''}">${h?'HTPC':''}</i>`}).join('')).join('')}
+const cmp=new Set(store.get('a27b-cmp',[]));const ck=x=>x.s+'|'+x.c;
 function itemHTML(x,i,li){
  const e=byName[x.s],{bad,ok,o}=check(x),tu=TU(x.c);
  const fh=fst().h,okp=ok.filter(h=>!fh.length||wantOk(h,fh));
  const hsel=x.h!=null&&o[x.h]?[o[x.h]]:(okp.length?[okp[0]]:ok.length?[ok[0]]:o.slice(0,1));
  const cells=TUR.map(([p,n])=>`<span>${p}</span>`+[2,3,4,5,6].map(d=>{const t=tu.includes(p),h=hsel.some(z=>z.d===d&&ov(z.a,z.b,...PR[p])),b=busy.has(d+p);const cl=[t&&'tu',h&&'ht',b&&!t&&!h&&'bz',b&&(t||h)&&'x'].filter(Boolean).join(' ');return `<i class="${cl}" title="${DN[d]} ${n}${t?' · turno da vaga':''}${h?' · HTPC':''}${b?' · ocupado':''}">${h?'HTPC':''}</i>`}).join('')).join('');
  const sel=o.length>1?`<select data-hl="${li}" data-i="${i}" aria-label="Escolher HTPC"><option value="">HTPC: escolher depois${ok.length?' (há opção livre)':''}</option>${o.map((h,j)=>`<option value="${j}"${x.h===j?' selected':''}>${esc(fmt1(h))}${hBusy(h)?' ⚠ bate':''}${fst().h.length&&!wantOk(h,fst().h)?' · fora do horário que quero':''}</option>`).join('')}</select>`:`<span class="small">HTPC ${esc(fmtH(o))}</span>`;
- return `<li class="it${bad.length?' bad':''}"><b>${i+1}</b><div><div class="t">${esc(e.nome)}</div><div class="c"><span class="lvb" style="--c:${NC[C[x.c][0]]};color:var(--ink);font-size:13px">${esc(C[x.c][2])}</span><span class="small">${x.c}, ${e.vagas[x.c]} vaga${e.vagas[x.c]==1?'':'s'}</span></div><div class="small">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''}</div><div>${sel}</div></div>
+ return `<li class="it${bad.length?' bad':''}"><b>${i+1}</b><div><div class="t">${esc(e.nome)}</div><div class="c"><span class="lvb" style="--c:${NC[C[x.c][0]]};color:var(--ink);font-size:13px">${esc(C[x.c][2])}</span><span class="small">${x.c}, ${e.vagas[x.c]} vaga${e.vagas[x.c]==1?'':'s'}</span></div><div class="small">Região ${e.reg} · ${esc(e.bairro)}${e.dist!=null?' · '+e.dist+' km':''} · <a class="rt" href="${routeUrl(e)}" target="_blank" rel="noopener">Como chegar</a></div><div>${sel}</div><label class="cmpk"><input type="checkbox" data-cmp="${esc(ck(x))}"${cmp.has(ck(x))?" checked":""}> Comparar</label></div>
  <div class="mv"><button data-m="-1" data-l="${li}" data-i="${i}" aria-label="Subir">↑</button><button data-m="1" data-l="${li}" data-i="${i}" aria-label="Descer">↓</button><button data-m="x" data-l="${li}" data-i="${i}" aria-label="Remover">✕</button></div>
  <div class="wk"><span></span>${Object.values(DN).map(d=>`<span>${d}</span>`).join('')}${cells}</div>${bad.length?`<div class="msg">Bate com seus horários: ${esc(bad.join(', '))}</div>`:''}</li>`;
 }
@@ -565,6 +609,8 @@ function renderList(){
  const ls=lists();let html='';
  ls.forEach((Lx,li)=>{html+=(mat===2?`<h3 class="mh${tgt===li+1?' on':''}">Matrícula ${li+1} <span class="small">${Lx.length} opç${Lx.length==1?'ão':'ões'}${tgt===li+1?' · recebendo os “+”':''}</span></h3>`:'')+`<ol class="its">${Lx.length?Lx.map((x,i)=>itemHTML(x,i,li+1)).join(''):`<li class="small" style="padding:6px">Lista vazia. Use os botões “+” das escolas${mat===2?` com “Matrícula ${li+1}” selecionada no passo 2`:''}.</li>`}</ol>`});
  $('items').innerHTML=html;
+ const allk=new Set(ls.flat().map(ck));[...cmp].forEach(k=>{if(!allk.has(k))cmp.delete(k)});store.set('a27b-cmp',[...cmp]);
+ $('cmpbar').hidden=!cmp.size;$('cmpbar').innerHTML=`<span>${cmp.size} de 3 marcada${cmp.size>1?'s':''} para comparar${cmp.size<2?' (marque pelo menos 2)':''}</span><span><button class="btn lnk" id="cmpclr">limpar</button> <button class="btn pri" id="cmpgo"${cmp.size<2?' disabled':''}>Comparar</button></span>`;
  /* quadro de combinações */
  let cb='';const al=[];
  if(mat===2&&L1.length&&L2.length){
@@ -618,7 +664,24 @@ $('pdf').addEventListener('click',async()=>{
  doc.save('atribuicao-2027-minha-lista.pdf');$('cmsg').textContent='PDF gerado. Se o download não começar (dentro do Claude ele é bloqueado), use o site.';askStar()});
 $('items').addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;const A=LL(b.dataset.l),i=+b.dataset.i,m=b.dataset.m;
  if(m==='x')A.splice(i,1);else{const j=i+ +m;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]]}save();render()});
-$('items').addEventListener('change',ev=>{const s=ev.target.closest('select[data-hl]');if(!s)return;LL(s.dataset.hl)[+s.dataset.i].h=s.value===''?null:+s.value;save();render()});
+function openCmp(){const its=lists().flat().filter(x=>cmp.has(ck(x)));
+ const row=(lab,f)=>`<tr><th>${lab}</th>${its.map(x=>`<td>${f(x,byName[x.s])}</td>`).join('')}</tr>`;
+ $('cmpt').innerHTML=`<thead><tr><th></th>${its.map(x=>`<td>${esc(x.s)}</td>`).join('')}</tr></thead><tbody>`+
+  row('Vaga',(x)=>`<span class="lvb" style="--c:${NC[C[x.c][0]]};color:var(--ink)">${esc(C[x.c][2])}</span><div class="small">${x.c}</div>`)+
+  row('Nº de vagas',(x,e)=>e.vagas[x.c])+
+  row('Região e bairro',(x,e)=>`Região ${e.reg} (${esc(RN[e.reg])})<div class="small">${esc(e.bairro)}</div>`)+
+  row('Distância',(x,e)=>e.dist!=null?e.dist+' km em linha reta':'<span class="small">marque seu endereço</span>')+
+  row('HTPC',(x,e)=>{const o=opts(e,x.c);return x.h!=null&&o[x.h]?esc(fmt1(o[x.h]))+' <span class="small">(escolhido)</span>':esc(fmtH(o))})+
+  row('Meus horários',(x)=>{const b=check(x).bad;return b.length?`<span class="bad">Bate: ${esc(b.join(', '))}</span>`:'<span class="ok">Sem conflito</span>'})+
+  row('Semana',(x)=>`<div class="wk" style="grid-column:auto">${wkHTML(x)}</div>`)+
+  row('Endereço',(x,e)=>`${esc(e.end)}<div class="small">${e.tel?'Tel. '+esc(e.tel):''}</div>`)+
+  row('Rota',(x,e)=>`<a class="rt" href="${routeUrl(e)}" target="_blank" rel="noopener">Como chegar</a>`)+'</tbody>';
+ $('cmpm').hidden=false;$('cmpx').focus()}
+$('cmpx').addEventListener('click',()=>$('cmpm').hidden=true);
+$('cmpm').addEventListener('click',ev=>{if(ev.target.id==='cmpm')$('cmpm').hidden=true});
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('cmpm').hidden=true});
+$('cmpbar').addEventListener('click',ev=>{if(ev.target.id==='cmpgo')openCmp();if(ev.target.id==='cmpclr'){cmp.clear();renderList()}});
+$('items').addEventListener('change',ev=>{const cb=ev.target.closest('input[data-cmp]');if(cb){const k=cb.dataset.cmp;if(cb.checked){if(cmp.size>=3){cb.checked=false;toast('Dá para comparar até 3 opções.');return}cmp.add(k)}else cmp.delete(k);renderList();return}const s=ev.target.closest('select[data-hl]');if(!s)return;LL(s.dataset.hl)[+s.dataset.i].h=s.value===''?null:+s.value;save();render()});
 $('res').addEventListener('click',ev=>{const f=ev.target.closest('[data-f]');if(f){if(isMob())view('M');setTimeout(()=>focus(+f.dataset.f),isMob()?80:0)}});
 $('empty').addEventListener('click',ev=>{const bt=ev.currentTarget;if(bt.dataset.c!=='1'){bt.dataset.c='1';bt.textContent='Confirmar: esvaziar';setTimeout(()=>{bt.dataset.c='';bt.textContent='Esvaziar'},3000);return}L1=[];L2=[];save();render();bt.textContent='Esvaziar';bt.dataset.c=''});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('cmsg').textContent=msg}catch(_){$('cmsg').textContent='Não foi possível copiar aqui'}}
@@ -632,6 +695,9 @@ $('asgo').addEventListener('click',()=>asClose('done'));$('asdone').addEventList
 $('aslater').addEventListener('click',()=>asClose('later'));$('asx').addEventListener('click',()=>asClose('later'));
 $('ghstar').addEventListener('click',()=>{const s=store.get(STK,{});s.done=Date.now();store.set(STK,s)});
 const BASE='https://ricardorca.github.io/atribuicao-2027-sbc/';
+const routeUrl=e=>'https://www.google.com/maps/dir/?api=1'+(me?`&origin=${me[0]},${me[1]}`:'')+`&destination=${e.lat},${e.lon}&travelmode=transit`;
+const ISSUE='https://github.com/ricardorca/atribuicao-2027-sbc/issues/new';
+const issueUrl=e=>ISSUE+'?title='+encodeURIComponent(e?'Erro em: '+e.nome:'Erro na ferramenta')+'&labels=erro&body='+encodeURIComponent((e?`Escola: ${e.nome}\nRegião: ${e.reg}\n\n`:'')+'O que está errado (vaga, HTPC, endereço, localização no mapa ou outro):\n\n\nComo deveria ser (se souber, informe a fonte):\n');
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))};
 const enc=Lx=>Lx.map(x=>x.h==null?[x.s,x.c]:[x.s,x.c,x.h]);
@@ -661,7 +727,16 @@ const view=v=>{document.body.classList.toggle('vmap',v==='M');$('vL').setAttribu
 $('vL').addEventListener('click',()=>view('L'));$('vM').addEventListener('click',()=>view('M'));
 $('mbig').addEventListener('click',()=>{const b=document.body.classList.toggle('mbig');$('mbig').textContent=b?'Mostrar painel':'Ampliar mapa';setTimeout(()=>map.invalidateSize(),60)});
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');hh();addEventListener('resize',()=>{hh();map.invalidateSize()});
-matUI();setMe(me);render();readHash();addEventListener('hashchange',readHash);
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+$('instb').addEventListener('click',async()=>{
+ if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),and=/android/i.test(navigator.userAgent);
+ $('instt').innerHTML=ios?'No iPhone ou iPad, abra este site no <b>Safari</b>, toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.':and?'No Android, abra este site no <b>Chrome</b>, toque no menu <b>⋮</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.':'No celular, abra este endereço: no Android use o menu ⋮ do Chrome e <b>Instalar app</b>; no iPhone use <b>Compartilhar → Adicionar à Tela de Início</b> no Safari.';
+ $('inst').hidden=false});
+$('instx').addEventListener('click',()=>$('inst').hidden=true);
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+matUI();setMe(me);render();readHash();
+if(!store.get('a27b-guia',0))$('guia').hidden=false;$('guiax').addEventListener('click',()=>{$('guia').hidden=true;store.set('a27b-guia',1)});addEventListener('hashchange',readHash);
 fetch('https://api.github.com/repos/ricardorca/atribuicao-2027-sbc').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.stargazers_count>0)$('ghn').textContent=j.stargazers_count}).catch(()=>{});
 }
 </script>

@@ -1,0 +1,29 @@
+{
+ "name": "Atribuição 2027 – São Bernardo do Campo",
+ "short_name": "Atribuição 2027",
+ "description": "Escolha escolas, HTPC e vagas na atribuição 2027 da rede municipal de São Bernardo do Campo.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f4f5f6",
+ "theme_color": "#1e5a48",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
